@@ -98,6 +98,15 @@ struct TapLoopTests {
         #expect(time / 10_000 < .microseconds(100))
     }
 
+    @Test("KEY-11: a blocked main thread does not delay a key press")
+    func busyMainThread() async throws {
+        let mainThread = await BusyMainThread.start()
+        deliver(try key(KeyCode.v, down: true, flags: .maskCommand))
+        deliver(try key(KeyCode.v, down: false, flags: .maskCommand))
+        #expect(log.delivered.count == 2)
+        #expect(mainThread.isBusy, "the keys were handled in the meantime")
+    }
+
     /// Plays the part of macOS: gives the event to the loop and records what the app would get.
     private func deliver(_ event: CGEvent) {
         deliver(event, record: true)

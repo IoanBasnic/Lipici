@@ -1,0 +1,21 @@
+/// What the app needs from the keyboard. The tests have their own one, so they never type anything.
+@MainActor
+protocol Keyboard: AnyObject {
+    /// What the keyboard asks for, in the order in which it happened.
+    var commands: AsyncStream<KeyCommand> { get }
+    var isRunning: Bool { get }
+
+    /// Returns false when macOS does not allow Lipici to see the keyboard.
+    func start() async -> Bool
+    /// Stops watching. The keyboard then works as if Lipici were not there.
+    func stop()
+
+    /// Says that the list is about to show.
+    /// Returns false when the user has already moved on and the list must not show.
+    func listDidOpen(rowCount: Int) -> Bool
+    /// Says that the list was closed by something other than a key.
+    func listDidClose()
+
+    /// Sends ⌘V to the current app.
+    func sendPaste()
+}

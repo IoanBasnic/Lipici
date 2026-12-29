@@ -9,7 +9,7 @@ for spec in specs/[0-9]*.md; do
   echo "$spec"
   by_hand=$(sed -n '/^## Checked by/,$p' "$spec")
   for rule in $(grep -oE '^\| [A-Z]+-[0-9]+ ' "$spec" | tr -d '| '); do
-    count=$(grep -rhoE "\"$rule:" LipiciKit/Tests | wc -l | tr -d ' ')
+    count=$({ grep -rhoE "\"$rule:" LipiciKit/Tests || true; } | wc -l | tr -d ' ')
     note=""
     if grep -qE "$rule([^0-9]|$)" <<<"$by_hand"; then note="by hand"; fi
     if [ "$count" = 0 ] && [ -z "$note" ]; then

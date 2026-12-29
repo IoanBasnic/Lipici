@@ -4,8 +4,7 @@ import os
 
 /// Watches the keyboard on its own thread, so that nothing in the app can delay typing (KEY-11).
 @MainActor
-final class KeyTap {
-    /// What the keyboard asks for, in the order in which it happened.
+final class KeyTap: Keyboard {
     let commands: AsyncStream<KeyCommand>
 
     private let continuation: AsyncStream<KeyCommand>.Continuation
@@ -21,7 +20,6 @@ final class KeyTap {
         runLoop.withLockUnchecked { $0 != nil }
     }
 
-    /// Returns false when macOS does not allow Lipici to see the keyboard.
     func start() async -> Bool {
         guard !isRunning else { return true }
         guard !isStarting else { return false }
@@ -48,23 +46,19 @@ final class KeyTap {
         }
     }
 
-    /// Removes the event tap. The keyboard then works as if Lipici were not there.
     func stop() {
         if let loop = runLoop.withLockUnchecked({ $0 }) { CFRunLoopStop(loop) }
     }
 
-    /// Tells the keyboard thread that the list is on screen.
-    /// Returns false when the user has already moved on and the list must not show.
     func listDidOpen(rowCount: Int) -> Bool {
         rules.withLock { $0.listDidOpen(rowCount: rowCount) }
     }
 
-    /// Tells the keyboard thread that the list was closed by something other than a key.
     func listDidClose() {
         rules.withLock { $0.listDidClose() }
     }
 
-    /// Sends ⌘V to the current app, with the key that the user pressed last for it.
+    /// Uses the key that the user pressed last for ⌘V, so it fits the keyboard layout.
     func sendPaste() {
         let key = rules.withLock { $0.pasteKey }
         for event in PasteKeystroke.events(key: key) {

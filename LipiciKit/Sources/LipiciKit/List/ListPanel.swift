@@ -5,7 +5,10 @@ import SwiftUI
 final class ListPanel: NSPanel {
     init(rootView: some View) {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        contentView = ClickableHostingView(rootView: rootView)
+        let hostingView = ClickableHostingView(rootView: rootView)
+        // The panel decides about its size, so SwiftUI does not have to measure all rows.
+        hostingView.sizingOptions = []
+        contentView = hostingView
 
         level = .popUpMenu
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
@@ -15,14 +18,16 @@ final class ListPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true
+        acceptsMouseMovedEvents = true
     }
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
-    func show(at point: CGPoint) {
-        if let size = contentView?.fittingSize { setContentSize(size) }
-        setFrameTopLeftPoint(point)
+    /// Shows the panel. It is drawn first, so it never appears empty.
+    func show(in frame: CGRect) {
+        setFrame(frame, display: true)
+        invalidateShadow()
         orderFrontRegardless()
     }
 }

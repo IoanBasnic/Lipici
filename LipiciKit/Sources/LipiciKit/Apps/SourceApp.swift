@@ -1,7 +1,7 @@
 import AppKit
 
 /// The app that a copy came from.
-struct SourceApp: Hashable, Sendable {
+struct SourceApp: Hashable, Identifiable, Sendable {
     /// The bundle identifier, or the name for apps that have none.
     let id: String
     let name: String

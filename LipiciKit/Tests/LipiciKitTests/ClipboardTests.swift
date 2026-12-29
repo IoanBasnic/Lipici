@@ -81,7 +81,7 @@ final class ClipboardTests {
 
     @Test("COPY-11: what Lipici writes is not a new copy")
     func ownWrite() async {
-        await clipboard.write(Copy(text: "Picked from the list"))
+        await clipboard.put(Copy(text: "Picked from the list"))
         #expect(pasteboard.string(forType: .string) == "Picked from the list")
         #expect(await clipboard.newCopy() == nil)
     }
@@ -93,9 +93,23 @@ final class ClipboardTests {
         copy("Something else")
         _ = await clipboard.newCopy()
 
-        await clipboard.write(saved)
+        await clipboard.put(saved)
         #expect(pasteboard.string(forType: .string) == "Lunch with Ana")
         #expect(pasteboard.data(forType: .html) == Data("<b>Lunch</b> with Ana".utf8))
+    }
+
+    @Test("LIST-10: an item that is still on the clipboard is left alone")
+    func stillThere() async throws {
+        copy("Lunch with Ana", [.tiff: Data([1, 2, 3])])
+        let saved = try #require(await clipboard.newCopy())
+        let count = pasteboard.changeCount
+        await clipboard.put(saved)
+        #expect(pasteboard.changeCount == count)
+        #expect(pasteboard.data(forType: .tiff) != nil, "even what Lipici does not save is still there")
+
+        copy("Something new that Lipici has not seen yet")
+        await clipboard.put(saved)
+        #expect(pasteboard.string(forType: .string) == "Lunch with Ana")
     }
 
     @Test("COPY-12: what was copied during a pause is not saved afterwards")
@@ -133,6 +147,14 @@ final class ClipboardTests {
         copy("four")
         try await Task.sleep(for: .milliseconds(30))
         #expect(saved == ["one", "two", "three"])
+    }
+
+    @Test("COPY-15: the clipboard is read while the main thread is busy")
+    func busyMainThread() async {
+        copy("Water the plants")
+        let mainThread = await BusyMainThread.start()
+        #expect(await clipboard.newCopy()?.text == "Water the plants")
+        #expect(mainThread.isBusy, "the clipboard was read in the meantime")
     }
 
     private nonisolated func copy(_ text: String, _ formats: [NSPasteboard.PasteboardType: Data] = [:]) {

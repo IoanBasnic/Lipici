@@ -9,6 +9,8 @@ actor Clipboard {
     private let pasteboard: NSPasteboard
     /// The change that was handled last. What was there at the start counts as handled (COPY-17).
     private var handledChange: Int
+    /// The saved copy that the last handled change put on the clipboard.
+    private var handledCopy: Copy?
 
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
@@ -38,26 +40,32 @@ actor Clipboard {
     /// Returns what was copied since the last call, or nil when there is nothing to save.
     func newCopy() -> Copy? {
         guard pasteboard.changeCount != handledChange else { return nil }
-        handledChange = pasteboard.changeCount
+        skipToNow()
 
         guard ClipboardRules.maySave(Set(pasteboard.types ?? [])), mayRead else { return nil }
         guard let text = pasteboard.string(forType: .string) ?? pasteboard.string(forType: .URL),
               text.utf8.count <= Copy.sizeLimit,
               text.contains(where: { !$0.isWhitespace }) else { return nil }
-        return Copy(text: text, formats: formats())
+        let copy = Copy(text: text, formats: formats())
+        handledCopy = copy
+        return copy
     }
 
     /// Puts an item on the clipboard. It does not count as a new copy (COPY-11).
-    func write(_ copy: Copy) {
+    /// If it is still there, the clipboard is left alone (LIST-10).
+    func put(_ copy: Copy) {
+        if copy == handledCopy, pasteboard.changeCount == handledChange { return }
         pasteboard.clearContents()
         pasteboard.setString(copy.text, forType: .string)
         for (type, data) in copy.formats { pasteboard.setData(data, forType: type) }
-        handledChange = pasteboard.changeCount
+        skipToNow()
+        handledCopy = copy
     }
 
     /// Ignores everything that was copied until now (COPY-12).
     func skipToNow() {
         handledChange = pasteboard.changeCount
+        handledCopy = nil
     }
 
     private var mayRead: Bool {
