@@ -8,13 +8,11 @@ import Testing
 final class AppStateTests {
     private let pasteboard = NSPasteboard.withUniqueName()
     private let keyboard = TestKeyboard()
-    private let defaults: UserDefaults
+    private let defaults = MemoryDefaults()
     private let app: AppController
 
-    init() throws {
+    init() {
         NSApplication.shared.setActivationPolicy(.accessory)
-        let suite = "LipiciTests.\(UUID().uuidString)"
-        defaults = try #require(UserDefaults(suiteName: suite))
         app = AppController(
             keyboard: keyboard,
             clipboard: Clipboard(name: pasteboard.name),
@@ -29,7 +27,6 @@ final class AppStateTests {
     isolated deinit {
         app.stop()
         pasteboard.releaseGlobally()
-        defaults.dictionaryRepresentation().keys.forEach(defaults.removeObject)
     }
 
     @Test("COPY-12: nothing is saved during a pause, and nothing from the pause is saved later")

@@ -54,3 +54,11 @@ extension LookAwayWatcher {
         LookAwayWatcher(notifications: NotificationCenter(), watchesClicks: false)
     }
 }
+
+/// Settings that are never written to disk.
+final class MemoryDefaults: UserDefaults {
+    private var values: [String: Bool] = [:]
+
+    override func bool(forKey key: String) -> Bool { values[key] ?? false }
+    override func set(_ value: Bool, forKey key: String) { values[key] = value }
+}

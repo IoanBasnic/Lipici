@@ -9,12 +9,11 @@ final class AppFlowTests {
     private let pasteboard = NSPasteboard.withUniqueName()
     private let keyboard = TestKeyboard()
     private let screen = Screen()
-    private let defaults: UserDefaults
+    private let defaults = MemoryDefaults()
     private let app: AppController
 
-    init() throws {
+    init() {
         NSApplication.shared.setActivationPolicy(.accessory)
-        defaults = try #require(UserDefaults(suiteName: "LipiciTests.\(UUID().uuidString)"))
         let screen = screen
         app = AppController(
             keyboard: keyboard,
@@ -31,7 +30,6 @@ final class AppFlowTests {
     isolated deinit {
         app.stop()
         pasteboard.releaseGlobally()
-        defaults.dictionaryRepresentation().keys.forEach(defaults.removeObject)
     }
 
     @Test("LIST-6: hold ⌘V, press ↓ and Return, and the second item is pasted")

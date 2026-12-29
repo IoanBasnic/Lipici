@@ -8,11 +8,10 @@ import Testing
 @Suite("Menu")
 final class MenuTests {
     private let pasteboard = NSPasteboard.withUniqueName()
-    private let defaults: UserDefaults
+    private let defaults = MemoryDefaults()
     private let app: AppController
 
-    init() throws {
-        defaults = try #require(UserDefaults(suiteName: "LipiciTests.\(UUID().uuidString)"))
+    init() {
         app = AppController(
             keyboard: TestKeyboard(), clipboard: Clipboard(name: pasteboard.name),
             sources: SourceTracker(frontmostApp: { nil }), setup: SetupRecord(defaults: defaults)

@@ -43,6 +43,31 @@ The first plan left some things open. This is what was decided, and why.
 | Is Pause remembered after a restart? | No | Neither is the history. The menu bar icon shows when Lipici is paused |
 | How is the hold time set? | Fixed at 0.25 s | There is no settings window in the first version |
 
+## Checked by hand
+
+What a test cannot prove was tried on a real Mac, with macOS 27.3.1 on Apple silicon, on 30 December 2026.
+
+| Rules | Result |
+|---|---|
+| KEY-2, KEY-3, KEY-8, LIST-6, LIST-7 | A tap pastes and feels as before. A hold opens the list. The arrows, Return and the numbers paste |
+| LIST-8, LIST-9 | The pointer selects, a click pastes, and a click outside closes the list |
+| COPY-10, COLOR-1 | The rows show the right apps and fitting colours |
+| START-2, START-3, START-4 | The setup window leads to both permissions, and they work without a restart |
+| START-5 | Lipici is in the login items. **Not tried yet:** a real restart |
+| COPY-14 | On disk there is only the note that the setup was finished. There are no network connections |
+| SHARE-1, SHARE-2, SHARE-3, SHARE-5, SHARE-6 | The script makes a disk image that installs and opens on the same Mac |
+
+Measured: 32 MB of memory at most, and about 0.2 % of one processor core while idle.
+
+**Not tried yet:**
+
+- KEY-13 and START-9: taking a permission away while Lipici runs
+- KEY-16: a hold after hours without use
+- LIST-16: VoiceOver
+- SHARE-4: signing and the check by Apple
+- macOS 14 to 27.2, and Intel Macs. Lipici is built for them, but nobody has run it there
+- Microsoft Word, which the first plan names
+
 ## Words
 
 - **Tap**: ⌘V is pressed and released within 0.25 s.
