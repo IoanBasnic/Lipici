@@ -24,8 +24,13 @@ final class ListController {
 
     var isOpen: Bool { panel.isVisible }
 
-    func open(_ rows: [ListRow], pointer: CGPoint = NSEvent.mouseLocation) {
+    /// Gets the rows ready. The list can be used from now on, even before it is on the screen.
+    func prepare(_ rows: [ListRow], pointer: CGPoint = NSEvent.mouseLocation) {
         model.show(rows, pointer: pointer)
+    }
+
+    func open(_ rows: [ListRow], pointer: CGPoint = NSEvent.mouseLocation) {
+        prepare(rows, pointer: pointer)
         let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
         panel.show(in: PanelPlacement.frame(
             size: CGSize(width: ListMetrics.width, height: ListMetrics.height(rowCount: rows.count)),

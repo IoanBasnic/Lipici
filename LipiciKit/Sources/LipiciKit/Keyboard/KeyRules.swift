@@ -35,6 +35,11 @@ struct KeyRules: Sendable {
         }
     }
 
+    /// How ⌘V opens the list. This is a setting (SET-2).
+    var opening = ListOpening.hold
+    /// False while the clipboard holds something that is not in the list, such as a picture (SET-5).
+    var isNewestCopyListed = false
+
     private(set) var phase = Phase.idle
     /// The key of the last ⌘V. An item is pasted with the same key, so it fits the keyboard layout.
     private(set) var pasteKey = KeyCode.v
@@ -116,8 +121,11 @@ struct KeyRules: Sendable {
 
         if isRepeat { return answer }
         if event.isPasteShortcut, answer.delivery == .pass {
-            phase = .waiting
             pasteKey = event.keyCode
+            if opening == .press, isNewestCopyListed, !event.isFromApp {
+                return Answer(.hide, answer.commands + openAtOnce())
+            }
+            phase = .waiting
             answer.delivery = .keep
         } else if event.isCopyShortcut {
             answer.commands.append(.copyKeyPressed)
@@ -137,8 +145,20 @@ struct KeyRules: Sendable {
         return Answer(.sendKeptThenPass)
     }
 
+    /// The list comes first, and nobody has to hold anything (SET-3).
+    private mutating func openAtOnce() -> [KeyCommand] {
+        phase = .listOpen
+        rowCount = 0
+        hiddenKeys.insert(pasteKey)
+        return [.openListAtOnce]
+    }
+
     /// What a key does in the open list, or nil when it is not a key for the list.
     private mutating func listCommands(for event: KeyEvent) -> [KeyCommand]? {
+        if opening == .press, event.isPasteShortcut, !event.isFromApp {
+            phase = .idle
+            return [.pasteSelection]
+        }
         guard event.modifiers.isDisjoint(with: [.option, .control]) else { return nil }
 
         switch event.keyCode {

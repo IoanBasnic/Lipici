@@ -16,13 +16,14 @@ Lipici is built from specs. Each step has one, and it is written before the code
 | 3 | [The list](3-list.md) | Shows the copies and pastes the one you pick |
 | 4 | [First launch](4-first-launch.md) | Permissions, start at login, the menu bar icon |
 | 5 | [Sharing](5-sharing.md) | One command that makes a disk image |
+| 6 | [Settings](6-settings.md) | Two choices: how the list opens, and how many copies it has |
 
 ## Principles
 
 These decide what to do when a spec leaves something open.
 
 1. **Typing comes first.** Every key press on the Mac passes through Lipici. Nothing slow may run there.
-2. **Copies stay in memory.** They are never written to a file, a log or the network.
+2. **Copies stay in memory.** They are never written to a file, a log or the network. On disk there are only your settings, and a note that the setup was finished.
 3. **The list shows copies and nothing else.** No settings, no footer, no menu items.
 4. **Colour is never the only clue.** The app's name and icon are always there.
 5. **Say it when something is blocked.** Lipici never fails in silence because of a missing permission.
@@ -30,7 +31,7 @@ These decide what to do when a spec leaves something open.
 
 ## Decisions
 
-The first plan left some things open. This is what was decided, and why.
+Some questions have more than one good answer. This is what was decided, and why.
 
 | Question | Decision | Why |
 |---|---|---|
@@ -39,9 +40,11 @@ The first plan left some things open. This is what was decided, and why.
 | What is row 1? | The text that a tap on ⌘V pastes. A picked item moves to the top | One rule that is always true is easier to learn |
 | Is formatting kept? | Yes, as rich text and HTML, up to 500 KB per item | Picking an item should give the same result as copying it again |
 | What does any other key do while the list is open? | It closes the list and goes to your app | You can always just keep typing |
+| What if you want the list first, without a hold? | There is a setting for it. ⌘V then opens the list, and a second ⌘V pastes | Pasting the newest copy stays quick: the same key twice |
+| What marks the newest copy? | A chip, and not the first row | A picked item moves to row 1, so row 1 is not always the newest copy |
 | Is a copy from an iPhone saved? | No | Reading it would start a transfer that you did not ask for |
-| Is Pause remembered after a restart? | No | Neither is the history. The menu bar icon shows when Lipici is paused |
-| How is the hold time set? | Fixed at 0.25 s | There is no settings window in the first version |
+| Is Pause remembered after a restart? | No | The history is not remembered either. The menu bar icon shows when Lipici is paused |
+| Can the hold time be changed? | No, it is 0.25 s | It is longer than a tap and short enough to wait for. Who does not want to wait can open the list with a press |
 
 ## Checked by hand
 
@@ -66,7 +69,7 @@ Measured: 32 MB of memory at most, and about 0.2 % of one processor core while i
 - LIST-16: VoiceOver
 - SHARE-4: signing and the check by Apple
 - macOS 14 to 27.2, and Intel Macs. Lipici is built for them, but nobody has run it there
-- Microsoft Word, which the first plan names
+- Microsoft Word
 
 ## Words
 

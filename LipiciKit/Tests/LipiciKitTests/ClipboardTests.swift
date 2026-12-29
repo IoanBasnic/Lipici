@@ -132,9 +132,9 @@ final class ClipboardTests {
         let app = SourceApp(id: "example.chat", name: "Chat", url: nil)
         var saved: [String] = []
         let watch = Task {
-            await clipboard.watch(every: .milliseconds(5)) { app } save: { copy, source in
+            await clipboard.watch(every: .milliseconds(5)) { app } report: { change, source in
                 #expect(source == app)
-                saved.append(copy.text)
+                if case .copy(let copy) = change { saved.append(copy.text) }
             }
         }
         for text in ["one", "two", "three"] {
@@ -149,6 +149,18 @@ final class ClipboardTests {
         #expect(saved == ["one", "two", "three"])
     }
 
+    @Test("SET-5: something that is not saved is still noticed")
+    func unsavedChange() async {
+        #expect(await clipboard.newChange() == .none)
+        copy("a password", [.init("org.nspasteboard.ConcealedType"): Data()])
+        #expect(await clipboard.newChange() == .unsaved)
+        #expect(await clipboard.newChange() == .none)
+        copy("not a password")
+        #expect(await clipboard.newChange() == .copy(Copy(text: "not a password")))
+        await clipboard.put(Copy(text: "picked"))
+        #expect(await clipboard.newChange() == .none)
+    }
+
     @Test("COPY-15: the clipboard is read while the main thread is busy")
     func busyMainThread() async {
         copy("Water the plants")
@@ -161,5 +173,12 @@ final class ClipboardTests {
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
         for (type, data) in formats { pasteboard.setData(data, forType: type) }
+    }
+}
+
+private extension Clipboard {
+    /// The copy that was made since the last call, if there is one to save.
+    func newCopy() -> Copy? {
+        if case .copy(let copy) = newChange() { copy } else { nil }
     }
 }

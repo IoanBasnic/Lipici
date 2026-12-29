@@ -17,6 +17,25 @@ struct HistoryTests {
         #expect(history.items.last?.copy.text == "Text 2")
     }
 
+    @Test("SET-7: the history is as long as the setting says")
+    func otherLimit() {
+        history.limit = 5
+        for number in 1...8 { history.add(Copy(text: "Text \(number)"), from: chat) }
+        #expect(history.items.map(\.copy.text) == ["Text 8", "Text 7", "Text 6", "Text 5", "Text 4"])
+        history.limit = 50
+        for number in 9...60 { history.add(Copy(text: "Text \(number)"), from: chat) }
+        #expect(history.items.count == 50)
+    }
+
+    @Test("SET-8: a shorter list loses its oldest copies at once")
+    func shorter() {
+        for number in 1...20 { history.add(Copy(text: "Text \(number)"), from: chat) }
+        history.limit = 7
+        #expect(history.items.count == 7)
+        #expect(history.items.first?.copy.text == "Text 20")
+        #expect(history.items.last?.copy.text == "Text 14")
+    }
+
     @Test("COPY-9: the same text again moves to the top with its new source and time")
     func duplicate() {
         let earlier = Date(timeIntervalSince1970: 0)

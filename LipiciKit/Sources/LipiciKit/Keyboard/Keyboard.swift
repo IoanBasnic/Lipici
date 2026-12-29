@@ -5,6 +5,11 @@ protocol Keyboard: AnyObject {
     var commands: AsyncStream<KeyCommand> { get }
     var isRunning: Bool { get }
 
+    /// How ⌘V opens the list (SET-2).
+    var opening: ListOpening { get set }
+    /// Whether the newest thing on the clipboard is also row 1 of the list (SET-5).
+    var isNewestCopyListed: Bool { get set }
+
     /// Makes sure that the keyboard is watched. Can be called as often as you like.
     /// Returns false when macOS does not allow it, or does not allow it any more.
     func ensureRunning() async -> Bool

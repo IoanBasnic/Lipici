@@ -83,6 +83,15 @@ struct TapLoopTests {
         #expect(KeyEvent(.keyDown, event)?.letter == "q")
     }
 
+    @Test("SET-6: the sender of a key press is known")
+    func sender() throws {
+        let event = try key(KeyCode.v, down: true, flags: .maskCommand)
+        event.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
+        #expect(KeyEvent(.keyDown, event)?.isFromApp == false)
+        event.setIntegerValueField(.eventSourceUnixProcessID, value: 4711)
+        #expect(KeyEvent(.keyDown, event)?.isFromApp == true)
+    }
+
     @Test("Caps Lock, fn and the number pad do not count as modifiers")
     func ignoredFlags() {
         let flags: CGEventFlags = [.maskCommand, .maskAlphaShift, .maskSecondaryFn, .maskNumericPad, .maskNonCoalesced]

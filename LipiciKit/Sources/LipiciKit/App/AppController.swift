@@ -6,6 +6,7 @@ import Observation
 @Observable
 public final class AppController {
     let history = History()
+    let preferences: Preferences
 
     /// While Lipici is paused, it saves nothing. The list still opens (COPY-12).
     var isPaused = false {
@@ -17,8 +18,9 @@ public final class AppController {
     /// True while something is missing that Lipici needs to work.
     private(set) var isSetupNeeded = false
 
-    /// Opens the welcome window. The tests leave this empty.
+    /// Open the two windows of Lipici. The tests leave them empty.
     @ObservationIgnored var openSetup: () -> Void = {}
+    @ObservationIgnored var openSettings: () -> Void = {}
 
     @ObservationIgnored private(set) lazy var list = ListController(lookAway: lookAway) { [weak self] in
         self?.paste($0)
@@ -40,6 +42,7 @@ public final class AppController {
     private let lookAway: LookAwayWatcher
     private let looks = AppLooks()
     private let permissionCheck: Duration
+    private let clipboardCheck: Duration
 
     @ObservationIgnored private var commandTask: Task<Void, Never>?
     @ObservationIgnored private var permissionTask: Task<Void, Never>?
@@ -47,7 +50,10 @@ public final class AppController {
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
 
     public convenience init() {
-        self.init(keyboard: KeyTap(), clipboard: Clipboard(), sources: SourceTracker(), setup: SetupRecord())
+        self.init(
+            keyboard: KeyTap(), clipboard: Clipboard(), sources: SourceTracker(), setup: SetupRecord(),
+            preferences: Preferences()
+        )
     }
 
     init(
@@ -55,15 +61,19 @@ public final class AppController {
         clipboard: Clipboard,
         sources: SourceTracker,
         setup: SetupRecord,
+        preferences: Preferences,
         lookAway: LookAwayWatcher = LookAwayWatcher(),
-        permissionCheck: Duration = .seconds(3)
+        permissionCheck: Duration = .seconds(3),
+        clipboardCheck: Duration = .milliseconds(250)
     ) {
         self.keyboard = keyboard
         self.clipboard = clipboard
         self.sources = sources
         self.setup = setup
+        self.preferences = preferences
         self.lookAway = lookAway
         self.permissionCheck = permissionCheck
+        self.clipboardCheck = clipboardCheck
     }
 
     // MARK: Start and stop
@@ -74,8 +84,10 @@ public final class AppController {
             options: .userInitiatedAllowingIdleSystemSleep, reason: "Notices a held ⌘V and new copies"
         )
         commandTask = Task { [weak self, commands = keyboard.commands] in
-            for await command in commands { self?.handle(command) }
+            for await command in commands { await self?.handle(command) }
         }
+        preferences.onChange = { [weak self] in self?.applyPreferences() }
+        applyPreferences()
         if setup.isFinished { startWork() } else { askForSetup() }
     }
 
@@ -99,7 +111,14 @@ public final class AppController {
 
     func clearHistory() {
         history.clear()
+        keyboard.isNewestCopyListed = false
         Task { await clipboard.forget() }
+    }
+
+    /// Makes the settings work at once (SET-9).
+    private func applyPreferences() {
+        history.limit = preferences.listLength
+        keyboard.opening = preferences.opening
     }
 
     private func startWork() {
@@ -134,30 +153,48 @@ public final class AppController {
     private func stopSaving() {
         savingTask?.cancel()
         isSaving = false
+        // From now on, nobody knows what is on the clipboard.
+        keyboard.isNewestCopyListed = false
     }
 
     private func startSaving() {
         stopSaving()
-        savingTask = Task { [weak self, clipboard, sources, history, looks] in
+        savingTask = Task { [weak self, clipboard, sources, clipboardCheck] in
             await clipboard.skipToNow()
             guard !Task.isCancelled else { return }
             self?.isSaving = true
-            await clipboard.watch {
+            await clipboard.watch(every: clipboardCheck) {
                 sources.takeSource()
-            } save: { copy, app in
-                history.add(copy, from: app)
-                // Loading an icon takes a moment, so it happens now and not when the list opens.
-                _ = looks.look(for: app)
+            } report: { change, app in
+                self?.save(change, from: app)
             }
+        }
+    }
+
+    private func save(_ change: ClipboardChange, from app: SourceApp) {
+        // A look that began before a pause must not save anything during it.
+        guard isSaving else { return }
+        switch change {
+        case .none:
+            break
+        case .unsaved:
+            keyboard.isNewestCopyListed = false
+        case .copy(let copy):
+            history.add(copy, from: app)
+            keyboard.isNewestCopyListed = true
+            // Loading an icon takes a moment, so it happens now and not when the list opens.
+            _ = looks.look(for: app)
         }
     }
 
     // MARK: The list
 
-    private func handle(_ command: KeyCommand) {
+    private func handle(_ command: KeyCommand) async {
         switch command {
         case .openList:
             openList()
+        case .openListAtOnce:
+            await openListAtOnce()
         case .closeList, .keyboardLost:
             list.close()
         case .moveSelection(let steps):
@@ -171,10 +208,32 @@ public final class AppController {
         }
     }
 
+    /// Nobody held ⌘V, so the last look at the clipboard can be too old to know what is on it.
+    private func openListAtOnce() async {
+        if isSaving {
+            await clipboard.look { [sources] in
+                sources.takeSource()
+            } report: { [weak self] change, app in
+                self?.save(change, from: app)
+            }
+        }
+        if keyboard.isNewestCopyListed {
+            openList()
+        } else {
+            // ⌘V was meant for something that is not in the list (SET-5).
+            keyboard.listDidClose()
+            keyboard.sendPaste()
+        }
+    }
+
     private func openList() {
         let rows = ListRow.rows(for: history.items, latest: history.latestID, looks: looks)
-        guard keyboard.listDidOpen(rowCount: rows.count) else { return }
-        list.open(rows)
+        if keyboard.listDidOpen(rowCount: rows.count) {
+            list.open(rows)
+        } else {
+            // The next key was faster than the list. It still counts, so ⌘V twice always pastes (SET-4).
+            list.prepare(rows)
+        }
     }
 
     private func paste(_ row: ListRow?) {
@@ -184,6 +243,7 @@ public final class AppController {
         history.moveToTop(row.id)
         Task {
             await clipboard.put(row.item.copy)
+            keyboard.isNewestCopyListed = isSaving
             keyboard.sendPaste()
         }
     }

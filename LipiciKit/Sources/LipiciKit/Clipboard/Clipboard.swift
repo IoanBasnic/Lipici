@@ -23,36 +23,45 @@ actor Clipboard {
         handledChange = pasteboard.changeCount
     }
 
-    /// Reports every new copy until the task is cancelled.
-    ///
-    /// `source` is asked as soon as a change is noticed, before a read that could take a while.
+    /// Looks at the clipboard again and again, until the task is cancelled.
     func watch(
-        every interval: Duration = .milliseconds(250),
+        every interval: Duration,
         source: @MainActor @Sendable () -> SourceApp,
-        save: @MainActor @Sendable (Copy, SourceApp) -> Void
+        report: @MainActor @Sendable (ClipboardChange, SourceApp) -> Void
     ) async {
         while !Task.isCancelled {
-            if pasteboard.changeCount != handledChange {
-                let app = await source()
-                if let copy = newCopy() { await save(copy, app) }
-            }
+            await look(source: source, report: report)
             // A little tolerance lets macOS wake the Mac less often.
             try? await Task.sleep(for: interval, tolerance: interval / 5)
         }
     }
 
-    /// Returns what was copied since the last call, or nil when there is nothing to save.
-    func newCopy() -> Copy? {
-        guard pasteboard.changeCount != handledChange else { return nil }
+    /// Looks once, and reports what is new.
+    ///
+    /// `source` is asked as soon as a change is noticed, before a read that could take a while.
+    func look(
+        source: @MainActor @Sendable () -> SourceApp,
+        report: @MainActor @Sendable (ClipboardChange, SourceApp) -> Void
+    ) async {
+        guard pasteboard.changeCount != handledChange else { return }
+        let app = await source()
+        // Somebody else may have looked in the meantime.
+        let change = newChange()
+        if change != .none { await report(change, app) }
+    }
+
+    /// Returns what happened since the last call.
+    func newChange() -> ClipboardChange {
+        guard pasteboard.changeCount != handledChange else { return .none }
         skipToNow()
 
-        guard ClipboardRules.maySave(Set(pasteboard.types ?? [])), access.canRead else { return nil }
+        guard ClipboardRules.maySave(Set(pasteboard.types ?? [])), access.canRead else { return .unsaved }
         guard let text = pasteboard.string(forType: .string) ?? pasteboard.string(forType: .URL),
               text.utf8.count <= Copy.sizeLimit,
-              text.contains(where: { !$0.isWhitespace }) else { return nil }
+              text.contains(where: { !$0.isWhitespace }) else { return .unsaved }
         let copy = Copy(text: text, formats: formats())
         handledCopy = copy
-        return copy
+        return .copy(copy)
     }
 
     /// Puts an item on the clipboard. It does not count as a new copy (COPY-11).

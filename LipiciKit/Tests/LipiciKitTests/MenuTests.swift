@@ -6,36 +6,34 @@ import Testing
 /// Builds the real menu and reads its items.
 @MainActor
 @Suite("Menu")
-final class MenuTests {
-    private let pasteboard = NSPasteboard.withUniqueName()
-    private let defaults = MemoryDefaults()
-    private let app: AppController
+struct MenuTests {
+    private let test = TestApp()
+    private var app: AppController { test.controller }
 
-    init() {
-        app = AppController(
-            keyboard: TestKeyboard(), clipboard: Clipboard(name: pasteboard.name),
-            sources: SourceTracker(frontmostApp: { nil }), setup: SetupRecord(defaults: defaults)
-        )
-    }
-
-    isolated deinit {
-        app.stop()
-        pasteboard.releaseGlobally()
+    @available(macOS 14.4, *)
+    @Test("START-6: the menu has Pause, Clear History, Settings and Quit, and nothing else")
+    func items() {
+        #expect(titles() == ["Pause", "Clear History", "Settings…", "Quit Lipici"])
+        app.isPaused = true
+        #expect(titles() == ["Resume", "Clear History", "Settings…", "Quit Lipici"])
     }
 
     @available(macOS 14.4, *)
-    @Test("START-6: the menu has Pause, Clear History and Quit, and nothing else")
-    func items() {
-        #expect(titles() == ["Pause", "Clear History", "Quit Lipici"])
-        app.isPaused = true
-        #expect(titles() == ["Resume", "Clear History", "Quit Lipici"])
+    @Test("SET-1: the settings open from the menu")
+    func settings() throws {
+        var openings = 0
+        app.openSettings = { openings += 1 }
+        let menu = NSHostingMenu(rootView: MenuContent(app: app))
+        menu.update()
+        menu.performActionForItem(at: try #require(menu.items.firstIndex { $0.title == "Settings…" }))
+        #expect(openings == 1)
     }
 
     @available(macOS 14.4, *)
     @Test("START-6: Finish Setup is there while something is missing")
     func finishSetup() {
         app.start()
-        #expect(titles() == ["Finish Setup…", "Pause", "Clear History", "Quit Lipici"])
+        #expect(titles() == ["Finish Setup…", "Pause", "Clear History", "Settings…", "Quit Lipici"])
     }
 
     @Test("START-7: the icon looks different during a pause, and says so")

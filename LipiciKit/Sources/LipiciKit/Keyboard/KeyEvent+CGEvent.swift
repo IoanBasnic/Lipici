@@ -28,7 +28,9 @@ extension KeyEvent {
             kind,
             keyCode: UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode)),
             modifiers: modifiers,
-            letter: type == .keyDown && modifiers.contains(.command) ? event.letter : nil
+            letter: type == .keyDown && modifiers.contains(.command) ? event.letter : nil,
+            // Real keys have no process that sent them.
+            isFromApp: event.getIntegerValueField(.eventSourceUnixProcessID) != 0
         )
     }
 }

@@ -12,6 +12,18 @@ final class TestKeyboard: Keyboard {
     private(set) var isRunning = false
     /// How often Lipici sent ⌘V.
     private(set) var pastes = 0
+    /// How often the ⌘V of the person reached the app.
+    private(set) var directPastes = 0
+
+    var opening: ListOpening {
+        get { rules.opening }
+        set { rules.opening = newValue }
+    }
+
+    var isNewestCopyListed: Bool {
+        get { rules.isNewestCopyListed }
+        set { rules.isNewestCopyListed = newValue }
+    }
 
     init() {
         (commands, continuation) = AsyncStream.makeStream()
@@ -30,8 +42,11 @@ final class TestKeyboard: Keyboard {
     // MARK: What a person does
 
     func press(_ key: TestKey, _ modifiers: KeyModifiers = []) {
-        rules.answer(to: .press(key, modifiers)).commands.forEach { continuation.yield($0) }
-        rules.answer(to: .release(key, modifiers)).commands.forEach { continuation.yield($0) }
+        for event in [KeyEvent.press(key, modifiers), .release(key, modifiers)] {
+            let answer = rules.answer(to: event)
+            if answer.delivery == .sendKeptThenPass { directPastes += 1 }
+            answer.commands.forEach { continuation.yield($0) }
+        }
     }
 
     func holdPaste() {
@@ -47,18 +62,14 @@ final class TestKeyboard: Keyboard {
     }
 }
 
-extension LookAwayWatcher {
-    /// Does not react to what you do on the Mac while the tests run.
-    @MainActor
-    static var forTests: LookAwayWatcher {
-        LookAwayWatcher(notifications: NotificationCenter(), watchesClicks: false)
-    }
-}
-
 /// Settings that are never written to disk.
 final class MemoryDefaults: UserDefaults {
-    private var values: [String: Bool] = [:]
+    private var values: [String: Any] = [:]
 
-    override func bool(forKey key: String) -> Bool { values[key] ?? false }
+    override func object(forKey key: String) -> Any? { values[key] }
+    override func string(forKey key: String) -> String? { values[key] as? String }
+    override func bool(forKey key: String) -> Bool { values[key] as? Bool ?? false }
+    override func set(_ value: Any?, forKey key: String) { values[key] = value }
+    override func set(_ value: Int, forKey key: String) { values[key] = value }
     override func set(_ value: Bool, forKey key: String) { values[key] = value }
 }

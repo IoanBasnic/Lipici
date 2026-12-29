@@ -1,6 +1,6 @@
 # Step 1: Hold to open
 
-A tap on ⌘V pastes, as it always did. Holding ⌘V opens the list.
+A tap on ⌘V pastes, as it always did. Holding ⌘V opens the list. This is how Lipici works until you choose "When you press ⌘V" in the [settings](6-settings.md).
 
 ## The problem
 
@@ -20,7 +20,7 @@ For a tap, that moment ends when you release the key. It lasts as long as your f
 | KEY-6 | ⌘V together with ⇧, ⌥ or ⌃ is not touched, so "Paste and Match Style" works as before. |
 | KEY-7 | V, C and X are found by the letter the key types, so other keyboard layouts work. On layouts without Latin letters, the position of the key decides. |
 | KEY-8 | While the list is open, ↑, ↓, Return, Enter, 1–9 and Esc go to the list and not to the app, with or without ⌘. This includes their release. |
-| KEY-9 | Any other key closes the list and goes to the app. |
+| KEY-9 | Any other key closes the list and goes to the app. ⌘V counts as another key too, except with the setting "When you press ⌘V" (SET-4). |
 | KEY-10 | Modifier keys always reach the app. |
 | KEY-11 | The keyboard has its own thread. A busy window or a slow clipboard cannot delay typing. |
 | KEY-12 | When macOS switches the event tap off, Lipici switches it on again, and a kept ⌘V is sent on. It also looks by itself every five seconds, because macOS does not always say so. |

@@ -217,6 +217,68 @@ struct KeyRulesTests {
         #expect(rules.phase == .listOpen, "letting go of ⌘ keeps the list open")
     }
 
+    // MARK: The list first
+
+    @Test("SET-2: the list opens with a hold until somebody changes it")
+    func holdIsTheDefault() {
+        #expect(rules.opening == .hold)
+    }
+
+    @Test("SET-3: with a press, the list opens as soon as ⌘V goes down")
+    mutating func press() {
+        openWithPress()
+        #expect(rules.answer(to: .press(.v, .command)) == .init(.hide, [.openListAtOnce]))
+        #expect(rules.phase == .listOpen)
+        #expect(rules.answer(to: .hold(.v, .command)) == .init(.hide), "V can stay down as long as it likes")
+        #expect(rules.holdTimeIsUp().isEmpty)
+        #expect(rules.answer(to: .release(.v, .command)) == .init(.hide))
+        #expect(rules.phase == .listOpen)
+    }
+
+    @Test("SET-4: with a press, another ⌘V pastes the selected item, once")
+    mutating func pressTwice() {
+        openWithPress()
+        _ = rules.answer(to: .press(.v, .command))
+        _ = rules.answer(to: .release(.v, .command))
+        #expect(rules.answer(to: .press(.v, .command)) == .init(.hide, [.pasteSelection]))
+        #expect(rules.phase == .idle)
+        #expect(rules.answer(to: .hold(.v, .command)) == .init(.hide))
+        #expect(rules.answer(to: .release(.v, .command)) == .init(.hide))
+    }
+
+    @Test("SET-4: with a press, the other keys of the list work as before")
+    mutating func pressThenPick() {
+        openWithPress()
+        _ = rules.answer(to: .press(.v, .command))
+        let opened = rules.listDidOpen(rowCount: 3)
+        #expect(opened)
+        #expect(rules.answer(to: .press(.downArrow, .command)) == .init(.hide, [.moveSelection(by: 1)]))
+        #expect(rules.answer(to: .press(.three, .command)) == .init(.hide, [.pasteRow(3)]))
+    }
+
+    @Test("SET-5: what is not in the list is pasted with a tap, and a hold opens the list")
+    mutating func pressWithoutListedCopy() {
+        rules.opening = .press
+        #expect(rules.answer(to: .press(.v, .command)) == .init(.keep))
+        #expect(rules.answer(to: .release(.v, .command)) == .init(.sendKeptThenPass))
+
+        _ = rules.answer(to: .press(.v, .command))
+        #expect(rules.holdTimeIsUp() == [.openList])
+    }
+
+    @Test("SET-6: a ⌘V from another app is not a press")
+    mutating func pasteFromAnotherApp() {
+        openWithPress()
+        let sent = KeyEvent(
+            .keyDown(isRepeat: false), keyCode: KeyCode.v, modifiers: .command, letter: "v", isFromApp: true
+        )
+        #expect(rules.answer(to: sent) == .init(.keep))
+        #expect(rules.answer(to: .release(.v, .command)) == .init(.sendKeptThenPass))
+
+        _ = rules.answer(to: .press(.v, .command))
+        #expect(rules.answer(to: sent) == .init(.keep, [.closeList]), "it is not the second press either")
+    }
+
     // MARK: Interruptions
 
     @Test("KEY-12: an interruption sends the kept ⌘V")
@@ -273,6 +335,11 @@ struct KeyRulesTests {
         _ = rules.answer(to: .press(.v, .command))
         rules.listDidClose()
         #expect(rules.phase == .waiting)
+    }
+
+    private mutating func openWithPress() {
+        rules.opening = .press
+        rules.isNewestCopyListed = true
     }
 
     private mutating func openList(rows: Int = 20) {

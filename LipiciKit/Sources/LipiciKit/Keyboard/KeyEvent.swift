@@ -12,12 +12,17 @@ struct KeyEvent: Equatable, Sendable {
     let modifiers: KeyModifiers
     /// The letter that the key types. It is only known while ⌘ is down (KEY-15).
     let letter: Character?
+    /// True when another app sent this event, and nobody touched a key.
+    let isFromApp: Bool
 
-    init(_ kind: Kind, keyCode: UInt16 = 0, modifiers: KeyModifiers = [], letter: Character? = nil) {
+    init(
+        _ kind: Kind, keyCode: UInt16 = 0, modifiers: KeyModifiers = [], letter: Character? = nil, isFromApp: Bool = false
+    ) {
         self.kind = kind
         self.keyCode = keyCode
         self.modifiers = modifiers
         self.letter = letter
+        self.isFromApp = isFromApp
     }
 
     /// ⌘V and nothing else (KEY-6).

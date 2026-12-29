@@ -81,11 +81,11 @@ struct ListPanelTests {
     func openingTime() {
         let list = makeList()
         defer { list.close() }
-        // Twenty texts, each as long as Lipici accepts.
+        // The longest list, and every text is as long as Lipici accepts.
         let looks = AppLooks()
         let app = SourceApp(id: "example.notebook", name: "Notebook", url: nil)
         let long = String(repeating: "Water the plants. ", count: Copy.sizeLimit / 18)
-        let items = (1...20).map { HistoryItem(copy: Copy(text: "\($0) \(long)"), app: app, date: .now) }
+        let items = (1...Preferences.lengths.upperBound).map { HistoryItem(copy: Copy(text: "\($0) \(long)"), app: app, date: .now) }
         _ = looks.look(for: app)
         let clock = ContinuousClock()
 
@@ -100,7 +100,7 @@ struct ListPanelTests {
     }
 
     private func makeList(onPick: @escaping (ListRow) -> Void = { _ in }) -> ListController {
-        let list = ListController(lookAway: .forTests, onPick: onPick, onDismiss: {})
+        let list = ListController(lookAway: LookAwayWatcher(notifications: NotificationCenter(), watchesClicks: false), onPick: onPick, onDismiss: {})
         list.panel.alphaValue = 0
         return list
     }

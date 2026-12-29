@@ -1,6 +1,6 @@
 import Foundation
 
-/// Remembers that the setup was finished. Lipici stores nothing else on disk.
+/// Remembers that the setup was finished. Besides this, only your settings are stored on disk.
 struct SetupRecord {
     private static let key = "setupFinished"
 

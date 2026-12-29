@@ -5,7 +5,10 @@ import Observation
 @MainActor
 @Observable
 final class History {
-    static let limit = 20
+    /// How many items are kept (SET-7). The oldest ones leave at once when it gets smaller (SET-8).
+    var limit = Preferences.defaultLength {
+        didSet { removeOldest() }
+    }
 
     private(set) var items: [HistoryItem] = []
     /// The item that was copied last. It is not always the first one, because picked items move up (LIST-17).
@@ -16,7 +19,7 @@ final class History {
         items.removeAll { $0.copy.text == copy.text }
         items.insert(item, at: 0)
         latestID = item.id
-        if items.count > Self.limit { items.removeLast() }
+        removeOldest()
     }
 
     func moveToTop(_ id: HistoryItem.ID) {
@@ -27,5 +30,9 @@ final class History {
     func clear() {
         items = []
         latestID = nil
+    }
+
+    private func removeOldest() {
+        if items.count > limit { items.removeLast(items.count - limit) }
     }
 }

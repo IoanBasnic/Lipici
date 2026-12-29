@@ -1,6 +1,6 @@
 # Step 2: Capture
 
-Lipici remembers the last 20 texts you copied, and which app each one came from.
+Lipici remembers the last texts you copied, and which app each one came from.
 
 ## Rules
 
@@ -13,7 +13,7 @@ Lipici remembers the last 20 texts you copied, and which app each one came from.
 | COPY-5 | Text made only of spaces and line breaks is not saved. |
 | COPY-6 | Text over 500 KB is not saved. Formatting over 500 KB is dropped, and the text is kept. |
 | COPY-7 | Copies that come from another device are not read and not saved. |
-| COPY-8 | The history holds 20 items. The oldest one leaves first. |
+| COPY-8 | The history holds as many items as the [settings](6-settings.md) say, 20 at first. The oldest one leaves first. |
 | COPY-9 | Copying the same text again moves it to the top, with the new source app and time. |
 | COPY-10 | The source app is the app in front when ⌘C or ⌘X was pressed, if that was less than one second ago. Otherwise it is the app in front when the change is noticed. |
 | COPY-11 | What Lipici itself puts on the clipboard is not saved as a new copy. |

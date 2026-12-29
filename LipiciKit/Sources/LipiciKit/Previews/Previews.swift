@@ -23,6 +23,10 @@ import SwiftUI
     WelcomeView(model: PreviewData.welcomeModel(keyboard: true, clipboard: .asksEveryTime))
 }
 
+#Preview("Settings") {
+    SettingsView(preferences: Preferences())
+}
+
 #Preview("App icon") {
     AppIconArt(side: 256)
         .clipShape(.rect(cornerRadius: 58))

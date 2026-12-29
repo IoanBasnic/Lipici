@@ -11,7 +11,7 @@ One window explains the two permissions. After that, Lipici is only an icon in t
 | START-3 | The window uses the name that the setting has on this version of macOS. |
 | START-4 | When a permission is given, the window shows it within two seconds. If macOS offers to quit and reopen Lipici, the window comes back by itself. |
 | START-5 | "Open Lipici when you log in" is on at first. It takes effect when you press Start. |
-| START-6 | The menu bar icon has Pause or Resume, Clear History and Quit. While a permission is missing, it also has Finish Setup. |
+| START-6 | The menu bar icon has Pause or Resume, Clear History, Settings and Quit. While a permission is missing, it also has Finish Setup. |
 | START-7 | The menu bar icon looks different while Lipici is paused. |
 | START-8 | Lipici has no icon in the Dock. |
 | START-9 | When a permission is taken away later, the window opens again. |
@@ -37,7 +37,7 @@ Why the permission has to be for every app: Lipici does not know in which app yo
 - `SystemSetting` knows the names, the instructions and the addresses of the two settings.
 - `WelcomeModel` checks both permissions once per second while the window is open. After that, `AppController` checks them every three seconds.
 - `LoginItem` wraps `SMAppService`.
-- `SetupRecord` stores one value on disk: that the setup was finished.
+- `SetupRecord` stores on disk that the setup was finished.
 
 ## Checked by
 

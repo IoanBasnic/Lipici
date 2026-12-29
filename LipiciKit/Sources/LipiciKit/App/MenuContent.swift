@@ -13,6 +13,8 @@ struct MenuContent: View {
         Button("Clear History", action: app.clearHistory)
             .disabled(app.history.items.isEmpty)
         Divider()
+        Button("Settings…", action: app.openSettings)
+            .keyboardShortcut(",")
         Button("Quit Lipici") { NSApp.terminate(nil) }
     }
 }
