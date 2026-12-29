@@ -9,6 +9,8 @@ final class SmallWindow: NSWindow {
             contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: true
         )
         contentViewController = content
+        // The size has to be known before the window is placed in the middle of the screen.
+        setContentSize(content.view.fittingSize)
         self.title = title
         titlebarAppearsTransparent = true
         isMovableByWindowBackground = true

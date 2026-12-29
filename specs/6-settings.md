@@ -30,7 +30,7 @@ The list holds text. If ⌘V always opened it, nobody could paste a picture, a f
 
 - `Preferences` holds both values and stores them on disk.
 - `SettingsView` shows them. The two ways to open the list look like rows of the list, and the chosen one is selected.
-- `KeyRules` knows two facts from the main thread: how the list opens, and whether the newest copy is in the list. So the decision is made at once on the keyboard thread, and no key press can overtake it.
+- `KeyRules` knows two facts from the main thread: how the list opens, and whether the newest copy is in the list. So the decision is made at once, on the keyboard thread.
 - The second fact can be 0.3 s old, because the clipboard is looked at four times per second. So `AppController` looks again right before the list opens at once. If something new is there that Lipici does not save, it pastes instead of opening the list.
 - macOS tells for every key press which app sent it. Real keys have no sender.
 
