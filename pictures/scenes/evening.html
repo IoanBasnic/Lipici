@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="scene.css">
+<style>
+  /* The night comes from the right. */
+  .late { clip-path: polygon(1055px 0, 100% 0, 100% 100%, 945px 100%); }
+</style>
+<div class="scene wide">
+  <canvas data-time="golden" data-seed="10" data-horizon="0.5" data-sun="0.05 -0.14"></canvas>
+  <canvas class="late" data-time="night" data-seed="10" data-horizon="0.5" data-sun="0.962 0.085"></canvas>
+  <img class="part" src="../build/parts/list-evening.png" style="width: 810px; left: 120px; top: 109px">
+  <img class="part" src="../build/parts/list-evening-dark.png" style="width: 810px; left: 1050px; top: 109px">
+</div>
+<script type="module" src="scene.js"></script>

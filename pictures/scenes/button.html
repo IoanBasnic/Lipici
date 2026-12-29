@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="scene.css">
+<style>
+  .scene { border-radius: 100px; }
+  .label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 22px; color: #fff; font-size: 48px; font-weight: 600; letter-spacing: -0.01em; text-shadow: 0 2px 10px rgb(40 10 60 / 0.55); }
+  .label img { height: 60px; filter: invert(1) drop-shadow(0 2px 5px rgb(40 10 60 / 0.5)); }
+</style>
+<div class="scene ">
+  <canvas data-time="sunset" data-seed="3" data-horizon="0.62" data-sun="0.5 1.4" data-trees="no"></canvas>
+  <div class="label"><img src="../build/parts/glyph.png">Download for macOS</div>
+</div>
+<script type="module" src="scene.js"></script>

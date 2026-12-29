@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="scene.css">
+<style>
+  .scene { background: #0b0f2c; }
+  /* A wall of small scenes that leans back. The morning is at the top, the night at the bottom. */
+  .wall {
+    position: absolute; left: 50%; top: 50%; width: 3620px; display: grid; gap: 34px;
+    grid-template-columns: repeat(6, 1fr);
+    transform: translate(-50%, -50%) scale(0.6) perspective(4200px) rotateX(32deg) rotateZ(-14deg) translate(10px, -150px);
+  }
+  .tile { position: relative; height: 352px; border-radius: 30px; overflow: hidden; box-shadow: 0 40px 70px rgb(4 4 24 / 0.55); }
+  .tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tile .part { filter: drop-shadow(0 14px 22px rgb(20 10 45 / 0.4)); }
+  .tile .glyph { filter: invert(1) drop-shadow(0 6px 14px rgb(20 10 45 / 0.4)); }
+  .tile .window { border-radius: 14px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); }
+  /* The edges sink into the dark, so that the eye stays in the middle. */
+  .scene::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 64% 74% at 50% 52%, transparent 44%, rgb(11 15 44 / 0.86) 100%);
+  }
+</style>
+<div class="scene wide"><div class="wall"></div></div>
+<script type="module">
+  // One line for each row of the wall: the time, and the part of every scene with its width, left and top.
+  const rows = [
+    ['dawn', ['list-links', 760, 60, 40], ['list-sources', 760, 60, 40], ['list-morning', 640, 60, 40], ['list-keys', 760, 60, 40], ['icon', 210, 188, 70], ['list-colors', 760, 60, 40]],
+    ['dawn', ['list-sources', 760, 60, 40], ['glyph', 150, 214, 88], ['list-links', 760, 60, 40], ['list-morning', 640, 60, 40], ['list-colors', 760, 60, 40], ['list-note', 760, 60, 40]],
+    ['morning', ['list-colors', 760, 60, 40], ['list-work', 640, 60, 40], ['icon', 210, 188, 70], ['list-sources', 760, 60, 40], ['list-trip', 640, 60, 40], ['list-keys', 760, 60, 40]],
+    ['noon', ['list-trip', 640, 60, 40], ['list-links', 760, 60, 40], ['list-evening', 760, 60, 40], ['welcome', 700, 90, 40], ['list-note', 760, 60, 40], ['list-work', 640, 60, 40]],
+    ['golden', ['list-note', 760, 60, 40], ['list-keys', 760, 60, 40], ['settings', 700, 60, 40], ['list-morning', 760, 60, 40], ['glyph', 150, 214, 88], ['list-sources', 760, 60, 40]],
+    ['sunset', ['list-evening', 640, 60, 40], ['glyph', 150, 214, 88], ['list-sources', 760, 60, 40], ['list-links', 760, 60, 40], ['list-evening', 640, 60, 40], ['list-keys', 760, 60, 40]],
+    ['dusk', ['list-links-dark', 760, 60, 40], ['list-work-dark', 640, 60, 40], ['list-colors-dark', 760, 60, 40], ['glyph-paused', 150, 214, 88], ['list-evening-dark', 640, 60, 40], ['list-trip-dark', 640, 60, 40]],
+    ['night', ['list-morning-dark', 640, 60, 40], ['list-colors-dark', 760, 60, 40], ['welcome-dark', 520, 34, 30], ['list-links-dark', 760, 60, 40], ['list-trip-dark', 640, 60, 40], ['icon', 210, 188, 70]],
+    ['night', ['list-links-dark', 760, 60, 40], ['list-evening-dark', 640, 60, 40], ['glyph', 150, 214, 88], ['list-morning-dark', 640, 60, 40], ['list-colors-dark', 760, 60, 40], ['list-work-dark', 640, 60, 40]],
+  ]
+  document.querySelector('.wall').innerHTML = rows.flatMap(([time, ...parts], row) => parts.map(
+    ([part, width, left, top], column) => {
+      const kind = part.startsWith('glyph') ? 'part glyph' : /^(welcome|settings)/.test(part) ? 'part window' : 'part'
+      const sun = `${0.1 + 0.16 * ((column * 2 + row) % 6)} ${time === 'noon' ? 0.1 : 0.24}`
+      // The middle is sharp, and the outside is blurred like in a photo.
+      const distance = Math.hypot((column - 2.55) / 2.4, (row - 4.4) / 3.3)
+      const blur = Math.max(0, distance - 0.4) * 11
+      return `<div class="tile" style="filter: blur(${blur.toFixed(1)}px)">
+        <canvas data-time="${time}" data-seed="${row * 6 + column + 40}" data-horizon="0.48" data-trees="no" data-sun="${sun}"></canvas>
+        <img class="${kind}" src="../build/parts/${part}.png" style="width: ${width}px; left: ${left}px; top: ${top}px">
+      </div>`
+    },
+  )).join('')
+  await import('./scene.js')
+</script>
