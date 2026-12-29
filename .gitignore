@@ -1,0 +1,16 @@
+# Xcode
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+
+# Swift packages
+.build/
+.swiftpm/
+
+# Your own signing settings, see Config/Signing.xcconfig
+Config/Local.xcconfig
+
+# macOS
+.DS_Store
