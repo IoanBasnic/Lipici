@@ -1,0 +1,16 @@
+// Lipici is signed to run on this Mac only. That needs no Apple account.
+//
+// macOS ties its permissions to the signature, and this kind of signature
+// changes with every build. To keep the permissions between builds, add your
+// Apple ID in Xcode and create the file Config/Local.xcconfig with these lines:
+//
+//   DEVELOPMENT_TEAM = your team number
+//   CODE_SIGN_IDENTITY = Apple Development
+//
+// Git ignores Local.xcconfig, so your team number stays with you.
+
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"
