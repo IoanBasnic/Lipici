@@ -1,3 +1,4 @@
+import Foundation
 @testable import LipiciKit
 
 /// A keyboard that only exists in the tests. It follows the real key rules and never types anything.
@@ -43,5 +44,13 @@ final class TestKeyboard: Keyboard {
         isAllowed = false
         isRunning = false
         continuation.yield(.keyboardLost)
+    }
+}
+
+extension LookAwayWatcher {
+    /// Does not react to what you do on the Mac while the tests run.
+    @MainActor
+    static var forTests: LookAwayWatcher {
+        LookAwayWatcher(notifications: NotificationCenter(), watchesClicks: false)
     }
 }

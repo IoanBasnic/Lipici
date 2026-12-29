@@ -48,6 +48,7 @@ The list shows your copies in colour, and pastes the one you pick.
 
 - `ListPanel` is a floating `NSPanel` that cannot become the key window. It shows over full-screen apps too.
 - `ListModel` holds the rows and the selection. `ListView` and `RowView` draw them with SwiftUI.
+- `ListController` opens and closes the panel. `LookAwayWatcher` notices clicks outside, other apps and other spaces.
 - `PanelPlacement` calculates the position. It is a plain function of the pointer, the size and the screen.
 - `IconColor` finds the main colour. It sorts the pixels of the icon by hue in the OKLab colour space, where equal steps look equal, and takes the strongest group.
 - `RowColors` mixes the colour with the background. It lowers the amount until the text has enough contrast.
@@ -59,7 +60,7 @@ The list shows your copies in colour, and pastes the one you pick.
 
 ## Checked by
 
-- `ListModelTests`, `PanelPlacementTests`, `RowColorsTests`, `IconColorTests`, `CopyKindTests`, `AgeTests`, `ListPanelTests`
-- By hand, with the permission: picking with the keyboard, a number and the mouse in several apps (LIST-2, LIST-8, LIST-10)
+- `ListModelTests`, `PanelPlacementTests`, `RowColorsTests`, `IconColorTests`, `CopyKindTests`, `AgeTests`, `ListPanelTests`, `AppFlowTests`
+- By hand, with the permission: picking with the keyboard, a number and the mouse in several apps (LIST-2, LIST-8, LIST-10), and a click outside (LIST-9)
 
 Done when any item can be pasted without touching the mouse.

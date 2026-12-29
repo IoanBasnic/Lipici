@@ -20,6 +20,8 @@ final class KeyTap: Keyboard {
         runLoop.withLockUnchecked { $0 != nil }
     }
 
+    var isAllowed: Bool { KeyboardAccess.isAllowed }
+
     func start() async -> Bool {
         guard !isRunning else { return true }
         guard !isStarting else { return false }

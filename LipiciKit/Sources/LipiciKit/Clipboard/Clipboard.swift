@@ -12,10 +12,14 @@ actor Clipboard {
     /// The saved copy that the last handled change put on the clipboard.
     private var handledCopy: Copy?
 
+    /// The rules of macOS are only about the clipboard that all apps share.
+    private let isShared: Bool
+
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
     init(name: NSPasteboard.Name = .general) {
         pasteboard = NSPasteboard(name: name)
+        isShared = name == .general
         handledChange = pasteboard.changeCount
     }
 
@@ -42,7 +46,7 @@ actor Clipboard {
         guard pasteboard.changeCount != handledChange else { return nil }
         skipToNow()
 
-        guard ClipboardRules.maySave(Set(pasteboard.types ?? [])), mayRead else { return nil }
+        guard ClipboardRules.maySave(Set(pasteboard.types ?? [])), access.canRead else { return nil }
         guard let text = pasteboard.string(forType: .string) ?? pasteboard.string(forType: .URL),
               text.utf8.count <= Copy.sizeLimit,
               text.contains(where: { !$0.isWhitespace }) else { return nil }
@@ -68,8 +72,15 @@ actor Clipboard {
         handledCopy = nil
     }
 
-    private var mayRead: Bool {
-        pasteboard.name != .general || ClipboardAccess.current.canRead
+    /// Whether macOS lets Lipici read right now.
+    nonisolated var access: ClipboardAccess {
+        isShared ? .current : .allowed
+    }
+
+    /// Reads once and throws the result away, so that macOS can ask for permission.
+    func readForPermission() {
+        guard let type = pasteboard.types?.first else { return }
+        _ = pasteboard.data(forType: type)
     }
 
     private func formats() -> [NSPasteboard.PasteboardType: Data] {

@@ -10,6 +10,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "LipiciKit"),
+        .executableTarget(name: "MakeIcon", dependencies: ["LipiciKit"]),
         .testTarget(name: "LipiciKitTests", dependencies: ["LipiciKit"]),
     ]
 )

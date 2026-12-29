@@ -9,8 +9,10 @@ public struct LipiciMenuBar: Scene {
     }
 
     public var body: some Scene {
-        MenuBarExtra("Lipici", systemImage: "drop.fill") {
-            Button("Quit Lipici") { NSApp.terminate(nil) }
+        MenuBarExtra {
+            MenuContent(app: app)
+        } label: {
+            Image(nsImage: MenuBarGlyph.image(isPaused: app.isPaused))
         }
     }
 }

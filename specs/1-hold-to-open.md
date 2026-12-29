@@ -42,6 +42,7 @@ For a tap, that moment ends when you release the key. It lasts as long as your f
 - `KeyRules` holds this picture as plain Swift. It knows no macOS types, so every rule can be tested without a permission.
 - `TapLoop` turns macOS events into `KeyEvent` values, asks `KeyRules`, and does what it says.
 - `KeyTap` starts and stops the thread, and passes commands such as "open the list" to the main thread in the right order.
+- `Keyboard` is what the rest of the app sees of all this. The tests have their own one, so they never type anything on your Mac.
 
 A key whose press was hidden from the app stays hidden until it is released. Without this, an app would see a key go up that never went down, or get a paste for every repeat after you picked an item with the mouse.
 

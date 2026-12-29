@@ -9,23 +9,29 @@ final class AppFlowTests {
     private let pasteboard = NSPasteboard.withUniqueName()
     private let keyboard = TestKeyboard()
     private let screen = Screen()
+    private let defaults: UserDefaults
     private let app: AppController
 
-    init() {
+    init() throws {
         NSApplication.shared.setActivationPolicy(.accessory)
+        defaults = try #require(UserDefaults(suiteName: "LipiciTests.\(UUID().uuidString)"))
         let screen = screen
         app = AppController(
             keyboard: keyboard,
             clipboard: Clipboard(name: pasteboard.name),
-            sources: SourceTracker(frontmostApp: { screen.front })
+            sources: SourceTracker(frontmostApp: { screen.front }),
+            setup: SetupRecord(defaults: defaults),
+            lookAway: .forTests
         )
         app.list.panel.alphaValue = 0
         app.start()
+        app.finishSetup()
     }
 
     isolated deinit {
         app.stop()
         pasteboard.releaseGlobally()
+        defaults.dictionaryRepresentation().keys.forEach(defaults.removeObject)
     }
 
     @Test("LIST-6: hold ⌘V, press ↓ and Return, and the second item is pasted")
@@ -98,6 +104,7 @@ final class AppFlowTests {
     }
 
     private func copy(_ text: String) async throws {
+        try await waitUntil { app.isSaving }
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
         try await waitUntil { app.history.items.first?.copy.text == text }

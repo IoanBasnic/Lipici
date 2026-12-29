@@ -53,15 +53,19 @@ struct ListPanelTests {
     ])
     func appSwitch(notification: Notification.Name) {
         var dismissals = 0
-        let list = ListController(onPick: { _ in }, onDismiss: { dismissals += 1 })
+        let workspace = NotificationCenter()
+        let list = ListController(
+            lookAway: LookAwayWatcher(notifications: workspace, watchesClicks: false),
+            onPick: { _ in }, onDismiss: { dismissals += 1 }
+        )
         list.panel.alphaValue = 0
         list.open(.samples(3), pointer: CGPoint(x: 300, y: 500))
 
-        NSWorkspace.shared.notificationCenter.post(name: notification, object: nil)
+        workspace.post(name: notification, object: nil)
         #expect(!list.isOpen)
         #expect(dismissals == 1)
 
-        NSWorkspace.shared.notificationCenter.post(name: notification, object: nil)
+        workspace.post(name: notification, object: nil)
         #expect(dismissals == 1, "a closed list does not listen any more")
     }
 
@@ -88,7 +92,7 @@ struct ListPanelTests {
     }
 
     private func makeList(onPick: @escaping (ListRow) -> Void = { _ in }) -> ListController {
-        let list = ListController(onPick: onPick, onDismiss: {})
+        let list = ListController(lookAway: .forTests, onPick: onPick, onDismiss: {})
         list.panel.alphaValue = 0
         return list
     }

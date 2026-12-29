@@ -49,7 +49,8 @@ macOS 15.4 and later has a setting per app, "Paste from Other Apps". `NSPasteboa
 
 ## Checked by
 
-- `ClipboardTests`, `ClipboardRulesTests`, `HistoryTests`, `SourceTrackerTests`. They use private clipboards and never touch yours.
+- `ClipboardTests`, `ClipboardRulesTests`, `HistoryTests`, `SourceTrackerTests`, `AppStateTests`. They use private clipboards and never touch yours.
+- `PrivacyTests` reads the source code and fails when it finds a way to write files, write logs or use the network (COPY-14).
 - By hand: copies from different apps get the right label (COPY-10)
 
 Done when 20 copies from different apps are saved with the right labels.
