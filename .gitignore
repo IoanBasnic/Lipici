@@ -1,16 +1,43 @@
-# Xcode
-build/
-DerivedData/
-xcuserdata/
-*.xcuserstate
-*.xcworkspace/xcuserdata/
+# Everything here is made by a tool, belongs to one Mac, or is secret.
 
-# Swift packages
+# Results of a build. The folder "build" can be in several places
+build/
 .build/
 .swiftpm/
+DerivedData/
+*.dmg
+*.pkg
+*.xcarchive
+*.xcresult
+*.dSYM
+*.dSYM.zip
+*.profraw
 
-# Your own signing settings, see Config/Signing.xcconfig
+# What Xcode keeps for each person
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Signing: your own settings, certificates, keys and passwords
 Config/Local.xcconfig
+ExportOptions.plist
+*.p12
+*.p8
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+
+# Editors and other tools
+.claude/
+.idea/
+.vscode/
+node_modules/
+*.log
+*.swp
 
 # macOS
 .DS_Store
+._*
