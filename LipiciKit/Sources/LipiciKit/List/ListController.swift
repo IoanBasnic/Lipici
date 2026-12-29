@@ -42,6 +42,8 @@ final class ListController {
     func close() {
         lookAway.stop()
         panel.orderOut(nil)
+        // A closed list must not keep texts that are cleared from the history later (COPY-13).
+        model.clear()
     }
 
     func moveSelection(by steps: Int) {

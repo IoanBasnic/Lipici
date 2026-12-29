@@ -45,7 +45,7 @@ struct WelcomeView: View {
     /// Permissions change in another app, so the window looks again every second (START-4).
     private func keepChecking() async {
         while !Task.isCancelled {
-            model.refresh()
+            await model.refresh()
             try? await Task.sleep(for: .seconds(1))
         }
     }

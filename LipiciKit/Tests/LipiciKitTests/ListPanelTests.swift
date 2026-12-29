@@ -81,12 +81,18 @@ struct ListPanelTests {
     func openingTime() {
         let list = makeList()
         defer { list.close() }
-        let rows = [ListRow].samples(20)
+        // Twenty texts, each as long as Lipici accepts.
+        let looks = AppLooks()
+        let app = SourceApp(id: "example.notebook", name: "Notebook", url: nil)
+        let long = String(repeating: "Water the plants. ", count: Copy.sizeLimit / 18)
+        let items = (1...20).map { HistoryItem(copy: Copy(text: "\($0) \(long)"), app: app, date: .now) }
+        _ = looks.look(for: app)
         let clock = ContinuousClock()
 
-        let first = clock.measure { list.open(rows, pointer: CGPoint(x: 300, y: 500)) }
+        func open() { list.open(ListRow.rows(for: items, looks: looks), pointer: CGPoint(x: 300, y: 500)) }
+        let first = clock.measure(open)
         list.close()
-        let second = clock.measure { list.open(rows, pointer: CGPoint(x: 300, y: 500)) }
+        let second = clock.measure(open)
         #expect(first < .milliseconds(100), "the first time took \(first)")
         #expect(second < .milliseconds(100), "the second time took \(second)")
     }

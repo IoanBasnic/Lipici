@@ -4,11 +4,10 @@ protocol Keyboard: AnyObject {
     /// What the keyboard asks for, in the order in which it happened.
     var commands: AsyncStream<KeyCommand> { get }
     var isRunning: Bool { get }
-    /// Whether macOS lets Lipici see the keyboard.
-    var isAllowed: Bool { get }
 
-    /// Returns false when macOS does not allow Lipici to see the keyboard.
-    func start() async -> Bool
+    /// Makes sure that the keyboard is watched. Can be called as often as you like.
+    /// Returns false when macOS does not allow it, or does not allow it any more.
+    func ensureRunning() async -> Bool
     /// Stops watching. The keyboard then works as if Lipici were not there.
     func stop()
 

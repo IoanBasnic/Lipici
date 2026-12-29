@@ -7,32 +7,32 @@ struct WelcomeModelTests {
     private let mac = TestMac()
 
     @Test("START-2: Start waits for both permissions")
-    func bothPermissions() {
+    func bothPermissions() async {
         let model = mac.makeModel()
-        model.refresh()
+        await model.refresh()
         #expect(model.keyboard == .missing)
         #expect(model.clipboard == .missing)
         #expect(!model.canStart)
 
         mac.keyboardAllowed = true
-        model.refresh()
+        await model.refresh()
         #expect(model.keyboard == .allowed)
         #expect(!model.canStart)
 
         mac.clipboard = .allowed
-        model.refresh()
+        await model.refresh()
         #expect(model.canStart)
     }
 
     @Test("START-4: a permission that is taken away again is noticed")
-    func takenAway() {
+    func takenAway() async {
         mac.keyboardAllowed = true
         mac.clipboard = .allowed
         let model = mac.makeModel()
-        model.refresh()
+        await model.refresh()
         #expect(model.canStart)
         mac.keyboardAllowed = false
-        model.refresh()
+        await model.refresh()
         #expect(!model.canStart)
     }
 
@@ -51,7 +51,7 @@ struct WelcomeModelTests {
         #expect(mac.opened == [.clipboard])
 
         mac.clipboard = .allowed
-        model.refresh()
+        await model.refresh()
         #expect(model.clipboard == .allowed)
     }
 
@@ -67,7 +67,7 @@ struct WelcomeModelTests {
     func blocked() async {
         mac.clipboard = .denied
         let model = mac.makeModel()
-        model.refresh()
+        await model.refresh()
         #expect(model.clipboard == .needsSettings)
         await model.allowClipboard()
         #expect(mac.reads == 0)
@@ -107,7 +107,7 @@ struct WelcomeModelTests {
 
         func makeModel() -> WelcomeModel {
             WelcomeModel(system: WelcomeModel.System(
-                isKeyboardAllowed: { self.keyboardAllowed },
+                startKeyboard: { self.keyboardAllowed },
                 requestKeyboard: { self.keyboardRequests += 1 },
                 clipboardAccess: { self.clipboard },
                 readClipboard: {

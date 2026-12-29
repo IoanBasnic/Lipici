@@ -17,7 +17,7 @@ final class TestKeyboard: Keyboard {
         (commands, continuation) = AsyncStream.makeStream()
     }
 
-    func start() async -> Bool {
+    func ensureRunning() async -> Bool {
         isRunning = isAllowed
         return isRunning
     }

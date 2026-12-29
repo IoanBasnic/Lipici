@@ -46,7 +46,7 @@ private extension WelcomeModel.System {
     @MainActor
     static func real(keyboard: any Keyboard, clipboard: Clipboard) -> Self {
         Self(
-            isKeyboardAllowed: { keyboard.isAllowed },
+            startKeyboard: { await keyboard.ensureRunning() },
             requestKeyboard: KeyboardAccess.request,
             clipboardAccess: { clipboard.access },
             readClipboard: { await clipboard.readForPermission() },

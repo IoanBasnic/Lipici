@@ -20,9 +20,12 @@ final class KeyTap: Keyboard {
         runLoop.withLockUnchecked { $0 != nil }
     }
 
-    var isAllowed: Bool { KeyboardAccess.isAllowed }
-
-    func start() async -> Bool {
+    func ensureRunning() async -> Bool {
+        guard KeyboardAccess.isAllowed else {
+            // An event tap without a permission can block the keyboard of the whole Mac (KEY-13).
+            stop()
+            return false
+        }
         guard !isRunning else { return true }
         guard !isStarting else { return false }
         isStarting = true

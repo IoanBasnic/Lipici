@@ -14,7 +14,8 @@ final class WelcomeModel {
 
     /// The parts of macOS that the window needs. The tests bring their own.
     struct System {
-        var isKeyboardAllowed: @MainActor () -> Bool
+        /// Tries to watch the keyboard. That is the only sure way to know.
+        var startKeyboard: @MainActor () async -> Bool
         var requestKeyboard: @MainActor () -> Void
         var clipboardAccess: @MainActor () -> ClipboardAccess
         /// Reads the clipboard once, so that macOS shows its question.
@@ -39,8 +40,12 @@ final class WelcomeModel {
 
     var canStart: Bool { keyboard == .allowed && clipboard == .allowed }
 
-    func refresh() {
-        keyboard = system.isKeyboardAllowed() ? .allowed : .missing
+    func refresh() async {
+        keyboard = await system.startKeyboard() ? .allowed : .missing
+        refreshClipboard()
+    }
+
+    private func refreshClipboard() {
         clipboard = switch system.clipboardAccess() {
         case .allowed: .allowed
         case .undecided: hasReadClipboard ? .allowed : .missing
@@ -54,12 +59,12 @@ final class WelcomeModel {
     }
 
     func allowClipboard() async {
-        refresh()
+        refreshClipboard()
         switch clipboard {
         case .missing:
             await system.readClipboard()
             hasReadClipboard = true
-            refresh()
+            refreshClipboard()
         case .needsSettings:
             system.open(.clipboard)
         case .allowed:

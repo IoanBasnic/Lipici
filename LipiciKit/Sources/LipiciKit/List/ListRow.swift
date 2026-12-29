@@ -4,11 +4,11 @@ import Foundation
 struct ListRow: Identifiable, Equatable {
     let item: HistoryItem
     let index: Int
-    let kind: CopyKind
     let age: String
     let look: AppLook
 
     var id: HistoryItem.ID { item.id }
+    var kind: CopyKind { item.kind }
     var appName: String { item.app.name }
 
     /// The key that pastes this row. Only the first nine rows have one.
@@ -23,7 +23,6 @@ struct ListRow: Identifiable, Equatable {
             ListRow(
                 item: item,
                 index: index,
-                kind: CopyKind(item.copy.text),
                 age: Age.text(from: item.date, to: now),
                 look: looks.look(for: item.app)
             )

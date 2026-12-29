@@ -18,7 +18,7 @@ Lipici remembers the last 20 texts you copied, and which app each one came from.
 | COPY-10 | The source app is the app in front when ⌘C or ⌘X was pressed, if that was less than one second ago. Otherwise it is the app in front when the change is noticed. |
 | COPY-11 | What Lipici itself puts on the clipboard is not saved as a new copy. |
 | COPY-12 | While Lipici is paused, nothing is saved. What you copied during a pause is not saved afterwards either. |
-| COPY-13 | Clear History removes all items. It does not change the clipboard. |
+| COPY-13 | Clear History removes all items from memory. It does not change the clipboard. |
 | COPY-14 | Copied text is never written to a file or a log. |
 | COPY-15 | The clipboard is read on its own thread. macOS can make a read wait, for example while it asks for permission. |
 | COPY-16 | When macOS would ask on every read, or blocks reading, Lipici does not read. |

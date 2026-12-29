@@ -14,6 +14,7 @@ final class TapLoop {
     private var port: CFMachPort?
     private var source: CFRunLoopSource?
     private var holdTimer: CFRunLoopTimer?
+    private var healthTimer: CFRunLoopTimer?
     private var keptEvent: CGEvent?
 
     init(rules: OSAllocatedUnfairLock<KeyRules>, send: @escaping (KeyCommand) -> Void) {
@@ -46,11 +47,14 @@ final class TapLoop {
         self.source = source
         CFRunLoopAddSource(CFRunLoopGetCurrent(), source, .commonModes)
         CGEvent.tapEnable(tap: port, enable: true)
+        startHealthTimer()
         return true
     }
 
     func detach() {
         stopHoldTimer()
+        if let healthTimer { CFRunLoopTimerInvalidate(healthTimer) }
+        healthTimer = nil
         guard let port, let source else { return }
         CGEvent.tapEnable(tap: port, enable: false)
         CFRunLoopRemoveSource(CFRunLoopGetCurrent(), source, .commonModes)
@@ -115,6 +119,18 @@ final class TapLoop {
     }
 
     // MARK: Interruptions
+
+    /// macOS normally says when it switches the event tap off, but not always, for example after sleep.
+    private func startHealthTimer() {
+        let interval = 5.0
+        healthTimer = CFRunLoopTimerCreateWithHandler(
+            nil, CFAbsoluteTimeGetCurrent() + interval, interval, 0, 0
+        ) { [weak self] _ in
+            if let port = self?.port, !CGEvent.tapIsEnabled(tap: port) { self?.recover() }
+        }
+        CFRunLoopTimerSetTolerance(healthTimer, interval / 2)
+        CFRunLoopAddTimer(CFRunLoopGetCurrent(), healthTimer, .commonModes)
+    }
 
     /// macOS switches an event tap off when it answers too late, or when the permission is gone.
     private func recover() {

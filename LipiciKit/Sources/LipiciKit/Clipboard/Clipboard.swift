@@ -72,6 +72,11 @@ actor Clipboard {
         handledCopy = nil
     }
 
+    /// Drops the last text from memory. The clipboard itself does not change.
+    func forget() {
+        handledCopy = nil
+    }
+
     /// Whether macOS lets Lipici read right now.
     nonisolated var access: ClipboardAccess {
         isShared ? .current : .allowed

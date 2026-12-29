@@ -69,6 +69,27 @@ final class AppStateTests {
         #expect(pasteboard.string(forType: .string) == "Lunch with Ana")
     }
 
+    @Test("COPY-13: a closed list keeps no text either")
+    func closedListIsEmpty() async throws {
+        try await startApp()
+        try await copy("Lunch with Ana")
+        keyboard.holdPaste()
+        try await waitUntil { app.list.isOpen }
+        keyboard.press(.escape)
+        try await waitUntil { !app.list.isOpen }
+        #expect(app.list.model.rows.isEmpty)
+    }
+
+    @Test("START-1: pausing and resuming before the setup does not start anything")
+    func pauseBeforeSetup() async throws {
+        app.start()
+        app.isPaused = true
+        app.isPaused = false
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(!app.isSaving)
+        #expect(!keyboard.isRunning)
+    }
+
     @Test("START-1: the window is wanted on the first launch, and not on the next one")
     func firstLaunch() async throws {
         app.start()

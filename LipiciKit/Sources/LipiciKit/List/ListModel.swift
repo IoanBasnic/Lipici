@@ -24,6 +24,11 @@ final class ListModel {
         openings += 1
     }
 
+    func clear() {
+        rows = []
+        selection = 0
+    }
+
     func moveSelection(by steps: Int) {
         selection = min(max(selection + steps, 0), max(rows.count - 1, 0))
     }

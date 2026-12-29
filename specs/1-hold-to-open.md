@@ -23,10 +23,11 @@ For a tap, that moment ends when you release the key. It lasts as long as your f
 | KEY-9 | Any other key closes the list and goes to the app. |
 | KEY-10 | Modifier keys always reach the app. |
 | KEY-11 | The keyboard has its own thread. A busy window or a slow clipboard cannot delay typing. |
-| KEY-12 | When macOS switches the event tap off, Lipici switches it on again, and a kept ⌘V is sent on. |
+| KEY-12 | When macOS switches the event tap off, Lipici switches it on again, and a kept ⌘V is sent on. It also looks by itself every five seconds, because macOS does not always say so. |
 | KEY-13 | When the permission is taken away, the event tap is removed, so that the keyboard keeps working. |
 | KEY-14 | Lipici ignores key presses that it sent itself. |
 | KEY-15 | The letter of a key is only looked at while ⌘ is down. |
+| KEY-16 | Lipici asks macOS not to slow it down in the background. The hold time would become longer, and copies could be missed. |
 
 ## How it works
 
@@ -54,6 +55,6 @@ A key whose press was hidden from the app stays hidden until it is released. Wit
 ## Checked by
 
 - `KeyRulesTests`, `TapLoopTests`, `KeyboardLayoutTests`
-- By hand, with the permission: a tap and a hold in several apps (KEY-2, KEY-3, KEY-8), and taking the permission away while Lipici runs (KEY-13)
+- By hand, with the permission: a tap and a hold in several apps (KEY-2, KEY-3, KEY-8), taking the permission away while Lipici runs (KEY-13), and a hold after Lipici was idle for a long time (KEY-16)
 
 Done when a tap feels normal and a hold works every time.

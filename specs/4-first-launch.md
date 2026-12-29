@@ -33,6 +33,7 @@ Why the permission has to be for every app: Lipici does not know in which app yo
 ## How it works
 
 - `KeyboardAccess` and `ClipboardAccess` ask macOS for the current state. Nothing is remembered, because a permission can change at any time.
+- On macOS 27.3, the answer for the keyboard can be yes although only single apps were chosen. So the window tries to start the event tap, and only that counts.
 - `SystemSetting` knows the names, the instructions and the addresses of the two settings.
 - `WelcomeModel` checks both permissions once per second while the window is open. After that, `AppController` checks them every three seconds.
 - `LoginItem` wraps `SMAppService`.
