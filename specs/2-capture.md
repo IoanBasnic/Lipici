@@ -22,6 +22,7 @@ Lipici remembers the last 20 texts you copied, and which app each one came from.
 | COPY-14 | Copied text is never written to a file or a log. |
 | COPY-15 | The clipboard is read on its own thread. macOS can make a read wait, for example while it asks for permission. |
 | COPY-16 | When macOS would ask on every read, or blocks reading, Lipici does not read. |
+| COPY-17 | What was on the clipboard before Lipici started is not saved, because its source app is not known. |
 
 ## How it works
 

@@ -1,0 +1,56 @@
+import Foundation
+import Testing
+@testable import LipiciKit
+
+@MainActor
+@Suite("History")
+struct HistoryTests {
+    private let history = History()
+    private let chat = SourceApp(id: "example.chat", name: "Chat", url: nil)
+    private let notes = SourceApp(id: "example.notes", name: "Notebook", url: nil)
+
+    @Test("COPY-8: the newest item is first, and the 21st pushes out the oldest")
+    func limit() {
+        for number in 1...21 { history.add(Copy(text: "Text \(number)"), from: chat) }
+        #expect(history.items.count == 20)
+        #expect(history.items.first?.copy.text == "Text 21")
+        #expect(history.items.last?.copy.text == "Text 2")
+    }
+
+    @Test("COPY-9: the same text again moves to the top with its new source and time")
+    func duplicate() {
+        let earlier = Date(timeIntervalSince1970: 0)
+        history.add(Copy(text: "Lunch with Ana"), from: chat, at: earlier)
+        history.add(Copy(text: "Water the plants"), from: chat, at: earlier)
+        history.add(Copy(text: "Lunch with Ana"), from: notes, at: earlier + 60)
+
+        #expect(history.items.map(\.copy.text) == ["Lunch with Ana", "Water the plants"])
+        #expect(history.items[0].app == notes)
+        #expect(history.items[0].date == earlier + 60)
+    }
+
+    @Test("COPY-9: texts that differ only in case or spaces are different")
+    func almostTheSame() {
+        for text in ["Ana", "ana", "Ana "] { history.add(Copy(text: text), from: chat) }
+        #expect(history.items.count == 3)
+    }
+
+    @Test("LIST-10: a picked item moves to the top and keeps its source and time")
+    func moveToTop() throws {
+        for text in ["one", "two", "three"] { history.add(Copy(text: text), from: chat) }
+        let picked = try #require(history.items.last)
+        history.moveToTop(picked.id)
+        #expect(history.items.map(\.copy.text) == ["one", "three", "two"])
+        #expect(history.items[0] == picked)
+
+        history.moveToTop(UUID())
+        #expect(history.items.count == 3, "an item that is gone changes nothing")
+    }
+
+    @Test("COPY-13: Clear removes everything")
+    func clear() {
+        history.add(Copy(text: "one"), from: chat)
+        history.clear()
+        #expect(history.items.isEmpty)
+    }
+}

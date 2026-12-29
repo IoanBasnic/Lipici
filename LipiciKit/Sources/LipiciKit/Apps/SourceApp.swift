@@ -1,0 +1,31 @@
+import AppKit
+
+/// The app that a copy came from.
+struct SourceApp: Hashable, Sendable {
+    /// The bundle identifier, or the name for apps that have none.
+    let id: String
+    let name: String
+    /// Where the app is installed. Its icon comes from there.
+    let url: URL?
+
+    static let unknown = SourceApp(id: "unknown", name: "Unknown app", url: nil)
+}
+
+extension SourceApp {
+    init(_ app: NSRunningApplication) {
+        self.init(bundleIdentifier: app.bundleIdentifier, url: app.bundleURL, name: app.localizedName)
+    }
+
+    /// Takes the name that the Finder shows. Some apps call themselves something shorter,
+    /// for example "Code" for "Visual Studio Code".
+    init(bundleIdentifier: String?, url: URL?, name: String?) {
+        let finderName = try? url?.resourceValues(forKeys: [.localizedNameKey]).localizedName
+        let shownName = (finderName ?? name)?.replacing(/\.app$/, with: "") ?? Self.unknown.name
+        self.init(id: bundleIdentifier ?? shownName, name: shownName, url: url)
+    }
+
+    @MainActor
+    static var frontmost: SourceApp? {
+        NSWorkspace.shared.frontmostApplication.map(SourceApp.init)
+    }
+}
