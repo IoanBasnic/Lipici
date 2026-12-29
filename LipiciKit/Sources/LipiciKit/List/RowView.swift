@@ -25,9 +25,15 @@ struct RowView: View {
                 RowText(kind: row.kind)
                     .font(.body)
                     .foregroundStyle(Color(colors.text))
-                Text(verbatim: "\(row.appName) · \(row.age)")
-                    .font(.subheadline)
-                    .foregroundStyle(Color(colors.secondText))
+                HStack(spacing: 6) {
+                    Text(verbatim: "\(row.appName) · \(row.age)")
+                        .font(.subheadline)
+                        .foregroundStyle(Color(colors.secondText))
+                    if row.isLatest {
+                        // The chip is a little higher than its line. That must not move the text.
+                        LatestChip(colors: colors).padding(.vertical, -2)
+                    }
+                }
             }
             .lineLimit(1)
             .padding(.leading, 9)

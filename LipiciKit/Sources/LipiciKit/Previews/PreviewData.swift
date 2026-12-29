@@ -6,7 +6,7 @@ import Foundation
 enum PreviewData {
     static func model(selection: Int = 0) -> ListModel {
         let model = ListModel()
-        model.show(ListRow.rows(for: items, looks: AppLooks()), pointer: .zero)
+        model.show(ListRow.rows(for: items, latest: items.first?.id, looks: AppLooks()), pointer: .zero)
         model.moveSelection(by: selection)
         return model
     }

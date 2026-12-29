@@ -89,7 +89,9 @@ struct ListPanelTests {
         _ = looks.look(for: app)
         let clock = ContinuousClock()
 
-        func open() { list.open(ListRow.rows(for: items, looks: looks), pointer: CGPoint(x: 300, y: 500)) }
+        func open() {
+            list.open(ListRow.rows(for: items, latest: items[0].id, looks: looks), pointer: CGPoint(x: 300, y: 500))
+        }
         let first = clock.measure(open)
         list.close()
         let second = clock.measure(open)

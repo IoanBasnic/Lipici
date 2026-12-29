@@ -52,5 +52,20 @@ struct HistoryTests {
         history.add(Copy(text: "one"), from: chat)
         history.clear()
         #expect(history.items.isEmpty)
+        #expect(history.latestID == nil)
+    }
+
+    @Test("LIST-17: the newest copy stays the newest when an older item is picked")
+    func latest() throws {
+        for text in ["one", "two", "three"] { history.add(Copy(text: text), from: chat) }
+        #expect(history.latestID == history.items[0].id)
+
+        let older = try #require(history.items.last)
+        history.moveToTop(older.id)
+        #expect(history.items.map(\.copy.text) == ["one", "three", "two"])
+        #expect(history.latestID == history.items[1].id, "three was copied last")
+
+        history.add(Copy(text: "two"), from: notes)
+        #expect(history.latestID == history.items[0].id, "copying again counts as new")
     }
 }

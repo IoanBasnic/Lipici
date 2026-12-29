@@ -4,6 +4,8 @@ struct RowColors: Equatable {
     let stripe: RGB
     let text: RGB
     let secondText: RGB
+    /// The text on the chip, which has the colour of the stripe (COLOR-6).
+    let chipText: RGB
 
     /// The colour of the list behind the rows.
     static func canvas(isDark: Bool) -> RGB {
@@ -27,6 +29,7 @@ struct RowColors: Equatable {
             stripe, into: Self.canvas(isDark: isDark), strength: strength, text: text, contrast: isSelected ? 4.5 : 7
         )
         secondText = Self.softer(text, on: background)
+        chipText = stripe.contrast(with: .white) >= stripe.contrast(with: .black) ? .white : .black
     }
 
     /// Lowers the strength until the text has enough contrast.

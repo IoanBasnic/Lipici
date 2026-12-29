@@ -59,9 +59,17 @@ struct ListModelTests {
         #expect(model.row(number: 1) == nil)
     }
 
-    @Test("LIST-16: VoiceOver says the text, the app and the age")
+    @Test("LIST-16: VoiceOver says the text, the app and the age, and which copy is the newest")
     func spokenText() {
-        #expect([ListRow].samples(2)[1].spokenText == "Text 2, App 1, just now")
+        let rows = [ListRow].samples(2)
+        #expect(rows[0].spokenText == "Text 1, App 0, just now, latest")
+        #expect(rows[1].spokenText == "Text 2, App 1, just now")
+    }
+
+    @Test("LIST-17: exactly one row has the chip")
+    func oneChip() {
+        #expect([ListRow].samples(5).map(\.isLatest) == [true, false, false, false, false])
+        #expect([ListRow].samples(5, latest: 2).map(\.isLatest) == [false, false, true, false, false])
     }
 
     @Test("LIST-7: a number finds its row, and only if it exists")

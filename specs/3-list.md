@@ -5,7 +5,7 @@ The list shows your copies in colour, and pastes the one you pick.
 ```text
 ┌──────────────────────────────────────────────┐
 │ ▌ 1  [icon]  Meeting moved to 3 pm, can...   │
-│ ▌            Chat · just now                 │
+│ ▌            Chat · just now       (Latest)  │
 │ ▌ 2  [icon]  https://bakery.example/menu     │
 │ ▌            Browser · 2 min ago             │
 │ ▌ 3  [icon]  ■ #FF6B35                       │
@@ -33,6 +33,7 @@ The list shows your copies in colour, and pastes the one you pick.
 | LIST-14 | An empty history shows one line that says so. |
 | LIST-15 | The list is on screen less than 100 ms after the hold is detected. |
 | LIST-16 | VoiceOver says the selected row when the list opens and when the selection moves. |
+| LIST-17 | The newest copy has a chip that says "Latest". When you pick an older item, that item moves to row 1, and the chip stays with the newest copy. |
 
 ## Rules for colour
 
@@ -43,6 +44,7 @@ The list shows your copies in colour, and pastes the one you pick.
 | COLOR-3 | Every row has a stripe and a light tint in the colour of its app. The selected row has a stronger tint and an outline. |
 | COLOR-4 | The text stays black in light mode and white in dark mode. Its contrast is at least 7 to 1, and at least 4.5 to 1 on the selected row. The small second line has at least 4.5 to 1. |
 | COLOR-5 | The colour is calculated once per app and then kept. |
+| COLOR-6 | The chip has the colour of the app. Its text is black or white, whichever is easier to read, with a contrast of at least 4.5 to 1. |
 
 ## How it works
 

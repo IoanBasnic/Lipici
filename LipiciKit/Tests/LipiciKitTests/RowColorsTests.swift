@@ -48,6 +48,15 @@ struct RowColorsTests {
         }
     }
 
+    @Test("COLOR-6: the text on the chip has a contrast of at least 4.5", arguments: [false, true])
+    func chipContrast(isDark: Bool) {
+        for sample in Self.samples {
+            let row = RowColors(app: sample, isSelected: false, isDark: isDark)
+            #expect(row.chipText == .black || row.chipText == .white)
+            #expect(row.chipText.contrast(with: row.stripe) >= 4.5, "\(sample)")
+        }
+    }
+
     @Test("OKLab goes back and forth without a loss")
     func labRoundTrip() {
         for sample in Self.samples {

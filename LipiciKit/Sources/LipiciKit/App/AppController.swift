@@ -172,7 +172,7 @@ public final class AppController {
     }
 
     private func openList() {
-        let rows = ListRow.rows(for: history.items, looks: looks)
+        let rows = ListRow.rows(for: history.items, latest: history.latestID, looks: looks)
         guard keyboard.listDidOpen(rowCount: rows.count) else { return }
         list.open(rows)
     }

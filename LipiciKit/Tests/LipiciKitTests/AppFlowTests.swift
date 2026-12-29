@@ -48,6 +48,20 @@ final class AppFlowTests {
         #expect(app.history.items.map(\.copy.text) == ["Lunch with Ana", "Water the plants"], "row 1 is on the clipboard")
     }
 
+    @Test("LIST-17: after picking an older item, the chip is on row 2")
+    func chipAfterPick() async throws {
+        try await copy("Lunch with Ana")
+        try await copy("Water the plants")
+        try await openList()
+        #expect(app.list.model.rows.map(\.isLatest) == [true, false])
+        keyboard.press(.two)
+        try await waitUntil { keyboard.pastes == 1 }
+
+        try await openList()
+        #expect(app.list.model.rows.map(\.kind.line) == ["Lunch with Ana", "Water the plants"])
+        #expect(app.list.model.rows.map(\.isLatest) == [false, true])
+    }
+
     @Test("LIST-7: a number key pastes its row at once")
     func pasteWithNumber() async throws {
         for text in ["one", "two", "three"] { try await copy(text) }

@@ -3,7 +3,7 @@ import Foundation
 
 extension [ListRow] {
     @MainActor
-    static func samples(_ count: Int) -> [ListRow] {
+    static func samples(_ count: Int, latest: Int = 0) -> [ListRow] {
         let looks = AppLooks()
         let items = (0..<count).map { number in
             HistoryItem(
@@ -12,6 +12,7 @@ extension [ListRow] {
                 date: .now
             )
         }
-        return ListRow.rows(for: items, looks: looks, now: .now)
+        let latestID = items.indices.contains(latest) ? items[latest].id : nil
+        return ListRow.rows(for: items, latest: latestID, looks: looks, now: .now)
     }
 }
