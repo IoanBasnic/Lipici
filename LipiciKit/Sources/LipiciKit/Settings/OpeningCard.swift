@@ -3,8 +3,8 @@ import SwiftUI
 /// One of the two ways to open the list. It looks like a row of the list, and the chosen one is selected.
 struct OpeningCard: View {
     let opening: ListOpening
-    let title: LocalizedStringKey
-    let explanation: LocalizedStringKey
+    let title: LocalizedStringResource
+    let explanation: LocalizedStringResource
     let color: RGB
     let preferences: Preferences
 

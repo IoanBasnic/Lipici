@@ -120,6 +120,7 @@ public final class AppController {
     private func applyPreferences() {
         history.limit = preferences.listLength
         keyboard.opening = preferences.opening
+        list.model.language = preferences.language
     }
 
     private func startWork() {
@@ -263,7 +264,7 @@ public final class AppController {
     }
 
     private func rows() -> [ListRow] {
-        ListRow.rows(for: history.items, latest: history.latestID, looks: looks)
+        ListRow.rows(for: history.items, latest: history.latestID, looks: looks, language: preferences.language)
     }
 
     private func paste(_ row: ListRow?) {

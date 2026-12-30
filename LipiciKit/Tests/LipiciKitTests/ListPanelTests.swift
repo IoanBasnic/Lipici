@@ -91,7 +91,7 @@ extension WindowTests {
             let clock = ContinuousClock()
 
             func open() {
-                list.open(ListRow.rows(for: items, latest: items[0].id, looks: looks), pointer: CGPoint(x: 300, y: 500))
+                list.open(ListRow.rows(for: items, latest: items[0].id, looks: looks, language: .romanian), pointer: CGPoint(x: 300, y: 500))
             }
             let first = clock.measure(open)
             list.close()

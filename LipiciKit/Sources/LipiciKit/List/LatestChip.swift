@@ -5,7 +5,7 @@ struct LatestChip: View {
     let colors: RowColors
 
     var body: some View {
-        Text("Latest")
+        Text(.lipici("Latest"))
             .font(.caption.bold())
             .foregroundStyle(Color(colors.chipText))
             .padding(.horizontal, 6)

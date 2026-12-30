@@ -8,14 +8,14 @@ struct PermissionBadge: View {
 
     var body: some View {
         if isAllowed {
-            Label("Allowed", systemImage: "checkmark.circle.fill")
+            Label(.lipici("Allowed"), systemImage: "checkmark.circle.fill")
                 .font(.callout.bold())
         } else {
             Text(number, format: .number)
                 .font(.callout.bold().monospacedDigit())
                 .frame(width: 20, height: 20)
                 .overlay { Circle().strokeBorder(Color(color), lineWidth: 1.5) }
-                .accessibilityLabel("Step \(number), not allowed yet")
+                .accessibilityLabel(Text(.lipici("Step \(number), not allowed yet")))
         }
     }
 }

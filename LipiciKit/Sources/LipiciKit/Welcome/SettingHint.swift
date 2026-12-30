@@ -5,7 +5,7 @@ struct SettingHint: View {
     let setting: SystemSetting
 
     var body: some View {
-        Text("In \(Text(setting.name()).bold()): \(setting.instruction())")
+        Text("In \(Text(verbatim: setting.name()).bold()): \(Text(setting.instruction()))", bundle: #bundle)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

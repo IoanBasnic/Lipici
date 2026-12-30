@@ -4,32 +4,40 @@ import Foundation
 struct ListRow: Identifiable, Equatable {
     let item: HistoryItem
     let index: Int
-    let age: String
-    let look: AppLook
     /// The newest copy gets a chip (LIST-17).
     let isLatest: Bool
+    let look: AppLook
+    let appName: String
+    let age: String
+    /// What VoiceOver says (LIST-16).
+    let spokenText: String
+
+    init(item: HistoryItem, index: Int, isLatest: Bool, look: AppLook, language: Language, now: Date = .now) {
+        self.item = item
+        self.index = index
+        self.isLatest = isLatest
+        self.look = look
+        appName = item.app.name(in: language)
+        age = language.text(Age.text(from: item.date, to: now))
+        let text = item.copy == nil ? language.text(CopyKind.onItsWayText) : item.kind.line
+        spokenText = [text, appName, age, isLatest ? language.text(.lipici("latest")) : nil]
+            .compactMap(\.self).joined(separator: ", ")
+    }
 
     var id: HistoryItem.ID { item.id }
     var kind: CopyKind { item.kind }
-    var appName: String { item.app.name }
 
     /// The key that pastes this row. Only the first nine rows have one.
     var number: Int? { index < 9 ? index + 1 : nil }
 
-    /// What VoiceOver says.
-    var spokenText: String { "\(kind.line), \(appName), \(age)" + (isLatest ? ", latest" : "") }
-
     @MainActor
     static func rows(
-        for items: [HistoryItem], latest: HistoryItem.ID?, looks: AppLooks, now: Date = .now
+        for items: [HistoryItem], latest: HistoryItem.ID?, looks: AppLooks, language: Language, now: Date = .now
     ) -> [ListRow] {
         items.enumerated().map { index, item in
             ListRow(
-                item: item,
-                index: index,
-                age: Age.text(from: item.date, to: now),
-                look: looks.look(for: item.app),
-                isLatest: item.id == latest
+                item: item, index: index, isLatest: item.id == latest, look: looks.look(for: item.app),
+                language: language, now: now
             )
         }
     }

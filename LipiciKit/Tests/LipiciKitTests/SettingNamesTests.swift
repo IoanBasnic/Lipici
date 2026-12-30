@@ -11,13 +11,13 @@ struct SettingNamesTests {
     ])
     func keyboardSetting(major: Int, minor: Int, name: String) {
         let version = OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 1)
-        #expect(SystemSetting.keyboard.name(on: version) == name)
+        #expect(SystemSetting.keyboard.name(on: version, words: nil) == name)
     }
 
     @Test("START-3: the clipboard setting has one name")
     func clipboardSetting() {
         let version = OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0)
-        #expect(SystemSetting.clipboard.name(on: version) == "Paste from Other Apps")
+        #expect(SystemSetting.clipboard.name(on: version, words: nil) == "Paste from Other Apps")
     }
 
     @Test("START-2: every setting has an address that System Settings understands")

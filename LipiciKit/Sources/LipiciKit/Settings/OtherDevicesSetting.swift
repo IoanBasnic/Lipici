@@ -6,10 +6,10 @@ struct OtherDevicesSetting: View {
 
     var body: some View {
         SettingRow(
-            title: "Copies from your other devices",
-            explanation: "Texts that you copy on your iPhone, your iPad or another Mac are in the list too."
+            title: .lipici("Copies from your other devices"),
+            explanation: .lipici("Texts that you copy on your iPhone, your iPad or another Mac are in the list too.")
         ) {
-            Toggle("Copies from your other devices", isOn: $preferences.savesOtherDevices)
+            Toggle(.lipici("Copies from your other devices"), isOn: $preferences.savesOtherDevices)
                 .toggleStyle(.switch)
         }
     }

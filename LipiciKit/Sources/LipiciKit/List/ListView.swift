@@ -16,5 +16,6 @@ struct ListView: View {
             .onChange(of: model.selection) { scroll.scrollTo(model.selectedRow?.id) }
         }
         .modifier(ListSurface())
+        .environment(\.locale, model.language.locale)
     }
 }

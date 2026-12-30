@@ -2,8 +2,8 @@ import SwiftUI
 
 /// One setting: what it does on the left, and its control on the right.
 struct SettingRow<Control: View>: View {
-    let title: LocalizedStringKey
-    let explanation: LocalizedStringKey
+    let title: LocalizedStringResource
+    let explanation: LocalizedStringResource
     @ViewBuilder let control: Control
 
     var body: some View {

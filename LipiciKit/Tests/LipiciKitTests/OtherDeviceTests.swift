@@ -29,7 +29,7 @@ struct OtherDeviceTests {
         try await test.copyOnOtherDevice()
         let source = try #require(test.controller.history.items.first?.app)
         #expect(source == .otherDevice)
-        #expect(source.name == "Another device")
+        #expect(source.name(in: .english) == "Another device")
 
         let looks = AppLooks()
         #expect(looks.look(for: .otherDevice).color != looks.look(for: .unknown).color)

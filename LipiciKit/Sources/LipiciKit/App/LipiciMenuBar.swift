@@ -12,7 +12,7 @@ public struct LipiciMenuBar: Scene {
         MenuBarExtra {
             MenuContent(app: app)
         } label: {
-            Image(nsImage: MenuBarGlyph.image(isPaused: app.isPaused))
+            Image(nsImage: MenuBarGlyph.image(isPaused: app.isPaused, language: app.preferences.language))
         }
     }
 }

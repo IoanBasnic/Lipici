@@ -58,7 +58,7 @@ struct OpenList: View {
         let rows = copies.enumerated().map { index, copy in
             let item = HistoryItem(copy: Copy(text: copy.text), app: copy.app.source, date: now - copy.minutes * 60)
             return ListRow(
-                item: item, index: index, age: Age.text(from: item.date, to: now), look: copy.app.look, isLatest: index == 0
+                item: item, index: index, isLatest: index == 0, look: copy.app.look, language: .english, now: now
             )
         }
         model.show(rows, pointer: .zero)

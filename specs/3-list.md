@@ -29,7 +29,7 @@ The list shows your copies in colour, and pastes the one you pick.
 | LIST-10 | To paste, the item goes onto the clipboard and moves to the top, and then ⌘V is sent to the current app. If row 1 is still on the clipboard, the clipboard is left alone. |
 | LIST-11 | A text that is a web address shows its domain in bold. |
 | LIST-12 | A text that is a colour code, such as `#FF6B35`, gets a swatch in that colour. Codes with 3, 4, 6 and 8 digits work. |
-| LIST-13 | The age reads "just now", "2 min ago", "3 h ago", "yesterday" or "4 days ago". |
+| LIST-13 | The age reads "just now", "2 min ago", "3 h ago", "yesterday" or "4 days ago", or the same in [another language](8-languages.md). |
 | LIST-14 | An empty history shows one line that says so. |
 | LIST-15 | The list is on screen less than 100 ms after the hold is detected. |
 | LIST-16 | VoiceOver says the selected row when the list opens and when the selection moves. |

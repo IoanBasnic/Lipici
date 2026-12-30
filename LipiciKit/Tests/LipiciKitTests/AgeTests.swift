@@ -20,6 +20,26 @@ struct AgeTests {
         (37 * 3600, "2 days ago"), (4 * 86400, "4 days ago"),
     ] as [(TimeInterval, String)])
     func age(seconds: TimeInterval, text: String) {
-        #expect(Age.text(from: Self.now - seconds, to: Self.now, calendar: Self.calendar) == text)
+        #expect(Language.english.text(age(seconds)) == text)
+    }
+
+    @Test("LANG-8: Romanian has a form of its own from 20 on", arguments: [
+        (2, "acum 2 zile"), (19, "acum 19 zile"), (20, "acum 20 de zile"), (21, "acum 21 de zile"), (101, "acum 101 zile"),
+    ])
+    func romanianDays(days: Double, text: String) {
+        #expect(Language.romanian.text(age(days * 86400)) == text)
+    }
+
+    @Test("LANG-7: the age is short in every language", arguments: [
+        (Language.romanian, "acum 5 min"), (.german, "vor 5 Min."), (.french, "il y a 5 min"), (.spanish, "hace 5 min"),
+        (.italian, "5 min fa"),
+    ])
+    func translated(language: Language, text: String) {
+        // A space that never breaks stands between the number and its unit.
+        #expect(language.text(age(300)).replacing("\u{A0}", with: " ") == text)
+    }
+
+    private func age(_ seconds: TimeInterval) -> LocalizedStringResource {
+        Age.text(from: Self.now - seconds, to: Self.now, calendar: Self.calendar)
     }
 }

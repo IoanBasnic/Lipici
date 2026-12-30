@@ -1,20 +1,34 @@
 import AppKit
+import Observation
 
 /// A window of Lipici. It keeps its size, and closes with ⌘W and Esc.
 ///
 /// An app without an icon in the Dock has no File menu that could do this.
 final class SmallWindow: NSWindow {
-    init(title: String, content: NSViewController) {
+    private let makeTitle: @MainActor () -> String
+
+    /// The title is made again when something changes that it depends on, such as the language.
+    init(title makeTitle: @escaping @MainActor () -> String, content: NSViewController) {
+        self.makeTitle = makeTitle
         super.init(
             contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: true
         )
         contentViewController = content
         // The size has to be known before the window is placed in the middle of the screen.
         setContentSize(content.view.fittingSize)
-        self.title = title
         titlebarAppearsTransparent = true
         isMovableByWindowBackground = true
         isReleasedWhenClosed = false
+        updateTitle()
+    }
+
+    private func updateTitle() {
+        withObservationTracking {
+            title = makeTitle()
+        } onChange: { [weak self] in
+            // This is called right before the change.
+            Task { @MainActor in self?.updateTitle() }
+        }
     }
 
     /// Esc comes this way while a text field has the focus.

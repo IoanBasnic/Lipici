@@ -5,7 +5,7 @@ public final class LipiciAppDelegate: NSObject, NSApplicationDelegate {
     public let app = AppController()
     private lazy var settingsWindow: WindowOpener = WindowOpener { [app] in .settings(for: app.preferences) }
     private lazy var welcomeWindow: WindowOpener = WindowOpener { [weak self, app] in
-        .welcome(for: app) {
+        .welcome(for: app, preferences: app.preferences) {
             app.finishSetup()
             self?.welcomeWindow.close()
         }

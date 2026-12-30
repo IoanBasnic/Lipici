@@ -65,6 +65,7 @@ final class ListController {
     /// The list has no focus, so VoiceOver would not notice it by itself (LIST-16).
     private func speakSelection() {
         guard NSWorkspace.shared.isVoiceOverEnabled else { return }
-        AccessibilityNotification.Announcement(model.selectedRow?.spokenText ?? "Nothing copied yet").post()
+        let text = model.selectedRow?.spokenText ?? model.language.text(.lipici("Nothing copied yet"))
+        AccessibilityNotification.Announcement(text).post()
     }
 }

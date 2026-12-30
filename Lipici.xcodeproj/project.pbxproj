@@ -12,6 +12,7 @@
 
 /* Begin PBXFileReference section */
 		A10000000000000000000020 /* Lipici.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lipici.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000023 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A10000000000000000000021 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000022 /* specs */ = {isa = PBXFileReference; lastKnownFileType = folder; path = specs; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -49,6 +50,7 @@
 		A10000000000000000000051 /* Config */ = {
 			isa = PBXGroup;
 			children = (
+				A10000000000000000000023 /* Info.plist */,
 				A10000000000000000000021 /* Signing.xcconfig */,
 			);
 			path = Config;
@@ -104,6 +106,11 @@
 			knownRegions = (
 				en,
 				Base,
+				ro,
+				de,
+				fr,
+				es,
+				it,
 			);
 			mainGroup = A10000000000000000000050;
 			minimizedProjectReferenceProxies = 1;
@@ -191,6 +198,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Lipici;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -214,6 +222,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Lipici;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;

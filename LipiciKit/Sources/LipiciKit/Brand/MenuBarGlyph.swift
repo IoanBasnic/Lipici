@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The drop for the menu bar, in one colour. macOS picks black or white (START-7).
 enum MenuBarGlyph {
-    static func image(isPaused: Bool) -> NSImage {
+    static func image(isPaused: Bool, language: Language) -> NSImage {
         let size = NSSize(width: 14, height: 17)
         let image = NSImage(size: size, flipped: true) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
@@ -31,7 +31,7 @@ enum MenuBarGlyph {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = isPaused ? "Lipici, paused" : "Lipici"
+        image.accessibilityDescription = isPaused ? language.text(.lipici("Lipici, paused")) : "Lipici"
         return image
     }
 }

@@ -13,18 +13,20 @@ You can copy in every language, and Lipici itself speaks six.
 | LANG-5 | In the settings you can choose a language just for Lipici. The menu, the windows and the list change at once. |
 | LANG-6 | Settings of macOS have the names that System Settings shows on this Mac. That is also true when the Mac speaks a language that Lipici does not. |
 | LANG-7 | Every text of Lipici exists in all six languages. |
-| LANG-8 | Numbers have the right plural: "acum 5 minute", but "acum 20 de minute". |
+| LANG-8 | Numbers have the right plural: "acum 4 zile", but "acum 20 de zile". |
 | LANG-9 | No text is cut off, in no language. |
 
 ## The words
 
-- Lipici uses the words that Apple uses for the same things. They come from the files of macOS itself.
-- It also speaks to people the way Apple does: formally in Romanian and French, and informally in German, Spanish and Italian.
+- Things that belong to macOS have the names that Apple gives them, such as "Configurări sistem" or "Systemeinstellungen".
+- Lipici speaks to people the way Apple does: formally in Romanian and French, and informally in German, Spanish and Italian.
 - The names of the languages are written in the languages themselves, so everybody finds their own.
+- In Romanian, "copii" are copies, but also children. So Lipici says "texte" there.
 
 ## How it works
 
 - All texts are in `Localizable.xcstrings`, next to the code. The English text is the key.
+- In the code, every text is written as `.lipici("Clear History")`. So nobody can forget in which file it belongs.
 - `Language` knows the six languages. It finds the best one for the Mac, and looks up texts for places that are not a view, such as VoiceOver.
 - `Preferences` holds the choice. Every window gets it as its `locale`, and SwiftUI then draws all texts again.
 - `SystemWords` reads the names of settings from the file that System Settings itself uses. If a future macOS has no such file, the English name is shown.
@@ -37,8 +39,8 @@ You can copy in every language, and Lipici itself speaks six.
 
 ## Checked by
 
-- `ScriptTests`, `LanguageTests`, `CatalogTests`, `SystemWordsTests`, `AgeTests`, `RowTextTests`
-- `scripts/check-texts.sh` compares the texts in the code with the catalog (LANG-7)
+- `ScriptTests`, `LanguageTests`, `CatalogTests`, `SystemWordsTests`, `AgeTests`, `RowTextTests`, `PreferencesTests`
+- `scripts/check-texts.sh` compares the texts in the code with the catalog. `scripts/test.sh` runs it after the tests (LANG-7)
 - By hand: every window in every language, in light and dark (LANG-9), and a change of the language while the window is open (LANG-5)
 
 Done when somebody can use Lipici without knowing a word of English.

@@ -48,18 +48,18 @@ for (name, isDark, keyboard, clipboard) in [
         startKeyboard: { keyboard }, requestKeyboard: {}, clipboardAccess: { clipboard }, readClipboard: {},
         open: { _ in }, setOpensAtLogin: { _ in }
     )) {}
-    let window = SmallWindow(title: "", content: NSHostingController(rootView: WelcomeView(model: model)))
+    let window = SmallWindow(title: { "" }, content: NSHostingController(rootView: WelcomeView(model: model)))
     try save(render(window, isDark: isDark, scale: 3), as: name)
 }
 
 for (name, isDark) in [("settings", false), ("settings-dark", true)] {
-    let preferences = Preferences(defaults: UnsavedDefaults())
+    let preferences = Preferences(defaults: UnsavedDefaults(), macLanguage: .english)
     preferences.opening = .press
     try save(render(.settings(for: preferences), isDark: isDark, scale: 3), as: name)
 }
 
 for (name, isPaused) in [("glyph", false), ("glyph-paused", true)] {
-    try save(render(MenuBarGlyph.image(isPaused: isPaused), scale: 24), as: name)
+    try save(render(MenuBarGlyph.image(isPaused: isPaused, language: .english), scale: 24), as: name)
 }
 try save(render(AppIconArt(side: 256).clipShape(.rect(cornerRadius: 58)), scale: 2), as: "icon")
 print("Parts written to \(folder.path(percentEncoded: false))")

@@ -13,6 +13,6 @@ extension [ListRow] {
             )
         }
         let latestID = items.indices.contains(latest) ? items[latest].id : nil
-        return ListRow.rows(for: items, latest: latestID, looks: looks, now: .now)
+        return ListRow.rows(for: items, latest: latestID, looks: looks, language: .english)
     }
 }

@@ -38,8 +38,8 @@ struct MenuTests {
 
     @Test("START-7: the icon looks different during a pause, and says so")
     func icon() {
-        let normal = MenuBarGlyph.image(isPaused: false)
-        let paused = MenuBarGlyph.image(isPaused: true)
+        let normal = MenuBarGlyph.image(isPaused: false, language: .english)
+        let paused = MenuBarGlyph.image(isPaused: true, language: .english)
         #expect(normal.isTemplate && paused.isTemplate, "macOS can draw it in black and in white")
         #expect(normal.tiffRepresentation != paused.tiffRepresentation)
         #expect(paused.accessibilityDescription == "Lipici, paused")

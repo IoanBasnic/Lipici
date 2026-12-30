@@ -61,10 +61,10 @@ extension WindowTests {
             defer { window.close() }
             try await Task.sleep(for: .milliseconds(100))
 
-            // The second card lies a little above the middle of the window, the first one near the top.
-            try await click(CGPoint(x: 200, y: window.frame.height * 0.45), in: window)
+            // The middle of the second card, and then of the first one. Both are near the top of the window.
+            try await click(CGPoint(x: 200, y: window.frame.height - 181), in: window)
             try await waitUntil { preferences.opening == .press }
-            try await click(CGPoint(x: 200, y: window.frame.height * 0.70), in: window)
+            try await click(CGPoint(x: 200, y: window.frame.height - 97), in: window)
             try await waitUntil { preferences.opening == .hold }
         }
 
@@ -81,7 +81,7 @@ extension WindowTests {
         /// A window that is open but fully transparent.
         private func makeWindow(content: some View = Text("Test")) -> SmallWindow {
             NSApplication.shared.setActivationPolicy(.accessory)
-            let window = SmallWindow(title: "Test", content: NSHostingController(rootView: content))
+            let window = SmallWindow(title: { "Test" }, content: NSHostingController(rootView: content))
             window.alphaValue = 0
             window.orderFrontRegardless()
             return window

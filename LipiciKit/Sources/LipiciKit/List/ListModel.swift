@@ -7,6 +7,8 @@ import Observation
 final class ListModel {
     private(set) var rows: [ListRow] = []
     private(set) var selection = 0
+    /// The language of the words that Lipici adds to a row (LANG-5).
+    var language = Language.english
     /// Counts how often the list was opened, so that it starts at the top every time.
     private(set) var openings = 0
 

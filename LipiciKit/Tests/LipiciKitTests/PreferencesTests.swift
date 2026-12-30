@@ -13,6 +13,7 @@ struct PreferencesTests {
         #expect(preferences.opening == .hold)
         #expect(preferences.listLength == 20)
         #expect(preferences.savesOtherDevices)
+        #expect(preferences.chosenLanguage == nil)
     }
 
     @Test("SET-7: a number outside of 5 to 50 becomes the nearest possible one", arguments: [
@@ -30,11 +31,16 @@ struct PreferencesTests {
         before.opening = .press
         before.listLength = 9
         before.savesOtherDevices = false
+        before.chosenLanguage = .romanian
 
         let after = Preferences(defaults: defaults)
         #expect(after.opening == .press)
         #expect(after.listLength == 9)
         #expect(!after.savesOtherDevices)
+        #expect(after.chosenLanguage == .romanian)
+
+        after.chosenLanguage = nil
+        #expect(Preferences(defaults: defaults).chosenLanguage == nil)
     }
 
     @Test("SET-9: values on disk that make no sense do no harm")
@@ -42,10 +48,12 @@ struct PreferencesTests {
         defaults.set("sometimes", forKey: "opening")
         defaults.set("many", forKey: "listLength")
         defaults.set("maybe", forKey: "savesOtherDevices")
+        defaults.set("tlh", forKey: "language")
         let preferences = Preferences(defaults: defaults)
         #expect(preferences.opening == .hold)
         #expect(preferences.listLength == 20)
         #expect(preferences.savesOtherDevices)
+        #expect(preferences.chosenLanguage == nil)
 
         defaults.set(4000, forKey: "listLength")
         #expect(Preferences(defaults: defaults).listLength == 50)
@@ -59,6 +67,7 @@ struct PreferencesTests {
         preferences.opening = .press
         preferences.listLength = 12
         preferences.savesOtherDevices = false
-        #expect(changes == 3)
+        preferences.chosenLanguage = .german
+        #expect(changes == 4)
     }
 }

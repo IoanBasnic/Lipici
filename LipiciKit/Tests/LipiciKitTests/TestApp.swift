@@ -23,7 +23,7 @@ final class TestApp {
             clipboard: Clipboard(name: pasteboard.name, settle: {}, fetch: otherDevice.read),
             sources: SourceTracker(frontmostApp: { frontmostApp() }),
             setup: SetupRecord(defaults: defaults),
-            preferences: Preferences(defaults: defaults),
+            preferences: Preferences(defaults: defaults, macLanguage: .english),
             lookAway: LookAwayWatcher(notifications: NotificationCenter(), watchesClicks: false),
             permissionCheck: .milliseconds(10),
             clipboardCheck: clipboardCheck

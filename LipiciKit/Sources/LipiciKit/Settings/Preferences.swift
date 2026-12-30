@@ -12,6 +12,7 @@ final class Preferences {
         static let opening = "opening"
         static let listLength = "listLength"
         static let savesOtherDevices = "savesOtherDevices"
+        static let language = "language"
     }
 
     var opening: ListOpening {
@@ -39,16 +40,30 @@ final class Preferences {
         }
     }
 
+    /// Is nil as long as Lipici speaks the language of the Mac (LANG-5).
+    var chosenLanguage: Language? {
+        didSet {
+            defaults.set(chosenLanguage?.rawValue, forKey: Key.language)
+            onChange()
+        }
+    }
+
+    /// The language that Lipici speaks right now.
+    var language: Language { chosenLanguage ?? macLanguage }
+
     /// Called after every change, so that it works at once.
     @ObservationIgnored var onChange: () -> Void = {}
 
     private var validLength: Int
     private let defaults: UserDefaults
+    private let macLanguage: Language
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, macLanguage: Language = .best()) {
         self.defaults = defaults
+        self.macLanguage = macLanguage
         opening = defaults.string(forKey: Key.opening).flatMap(ListOpening.init) ?? .hold
         savesOtherDevices = defaults.object(forKey: Key.savesOtherDevices) as? Bool ?? true
+        chosenLanguage = defaults.string(forKey: Key.language).flatMap(Language.init)
         validLength = (defaults.object(forKey: Key.listLength) as? Int).map(Self.valid) ?? Self.defaultLength
     }
 

@@ -8,7 +8,7 @@ One window explains the two permissions. After that, Lipici is only an icon in t
 |---|---|
 | START-1 | The window opens on the first launch, and later whenever a permission is missing at launch. |
 | START-2 | Each permission says what it is for, and has a button that leads to the right place. |
-| START-3 | The window uses the name that the setting has on this version of macOS. |
+| START-3 | The window uses the name that the setting has on this version of macOS, and [in the language of this Mac](8-languages.md). |
 | START-4 | When a permission is given, the window shows it within two seconds. If macOS offers to quit and reopen Lipici, the window comes back by itself. |
 | START-5 | "Open Lipici when you log in" is on at first. It takes effect when you press Start. |
 | START-6 | The menu bar icon has Pause or Resume, Clear History, Settings and Quit. While a permission is missing, it also has Finish Setup. |

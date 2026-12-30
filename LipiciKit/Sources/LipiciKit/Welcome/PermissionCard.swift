@@ -4,8 +4,8 @@ import SwiftUI
 struct PermissionCard<Actions: View>: View {
     let number: Int
     let color: RGB
-    let title: LocalizedStringKey
-    let purpose: LocalizedStringKey
+    let title: LocalizedStringResource
+    let purpose: LocalizedStringResource
     let isAllowed: Bool
     @ViewBuilder let actions: Actions
 

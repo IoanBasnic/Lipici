@@ -16,13 +16,15 @@ enum CopyKind: Equatable, Sendable {
         self = Self.color(text) ?? Self.link(text) ?? .text(Self.oneLine(text))
     }
 
-    /// The whole line as plain text.
+    static let onItsWayText = LocalizedStringResource.lipici("On its way…")
+
+    /// The whole line as plain text. It is empty while the text is on its way.
     var line: String {
         switch self {
         case .text(let line): line
         case .link(let before, let domain, let after): before + domain + after
         case .color(let code, _, _): code
-        case .onItsWay: "On its way…"
+        case .onItsWay: ""
         }
     }
 

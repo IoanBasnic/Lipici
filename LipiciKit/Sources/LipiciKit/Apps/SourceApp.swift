@@ -11,6 +11,15 @@ struct SourceApp: Hashable, Identifiable, Sendable {
     static let unknown = SourceApp(id: "unknown", name: "Unknown app", url: nil)
     /// An iPhone, an iPad or another Mac. macOS does not tell which one (DEV-2).
     static let otherDevice = SourceApp(id: "other device", name: "Another device", url: nil)
+
+    /// The name in the list. Apps have only one, and the two special cases are words of Lipici.
+    func name(in language: Language) -> String {
+        switch self {
+        case .unknown: language.text(.lipici("Unknown app"))
+        case .otherDevice: language.text(.lipici("Another device"))
+        default: name
+        }
+    }
 }
 
 extension SourceApp {
@@ -22,7 +31,10 @@ extension SourceApp {
     /// for example "Code" for "Visual Studio Code".
     init(bundleIdentifier: String?, url: URL?, name: String?) {
         let finderName = try? url?.resourceValues(forKeys: [.localizedNameKey]).localizedName
-        let shownName = (finderName ?? name)?.replacing(/\.app$/, with: "") ?? Self.unknown.name
+        guard let shownName = (finderName ?? name)?.replacing(/\.app$/, with: "") ?? bundleIdentifier else {
+            self = .unknown
+            return
+        }
         self.init(id: bundleIdentifier ?? shownName, name: shownName, url: url)
     }
 

@@ -79,7 +79,7 @@ struct ListModelTests {
         model.moveSelection(by: 2)
         let filled = ListRow(
             item: HistoryItem(id: rows[1].id, copy: Copy(text: "New"), app: .otherDevice, date: .now),
-            index: 1, age: "just now", look: rows[1].look, isLatest: false
+            index: 1, isLatest: false, look: rows[1].look, language: .english
         )
         model.fill(filled)
         #expect(model.rows == [rows[0], filled, rows[2]])
