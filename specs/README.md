@@ -65,11 +65,13 @@ What a test cannot prove was tried on a real Mac, with macOS 27.3.1 on Apple sil
 | START-5 | Lipici is in the login items. **Not tried yet:** a real restart |
 | COPY-14 | On disk there is only the note that the setup was finished. There are no network connections |
 | SHARE-1, SHARE-2, SHARE-3, SHARE-5, SHARE-6 | The script makes a disk image that installs and opens on the same Mac |
+| LANG-9 | Every window and the list were drawn in all six languages, in light and dark. No text is cut off |
 
 Measured: 32 MB of memory at most, and about 0.2 % of one processor core while idle.
 
 **Not tried yet:**
 
+- DEV-1 to DEV-11 with a real iPhone, iPad or second Mac. The tests play the other device, and once another program did
 - LIST-17, SET-3, SET-4 and SET-5: the chip, and the list with a press. The tests play through the whole flow, but nobody has watched it on a real Mac
 - KEY-13 and START-9: taking a permission away while Lipici runs
 - KEY-16: a hold after hours without use
