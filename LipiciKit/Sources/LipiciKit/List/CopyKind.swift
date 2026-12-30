@@ -8,6 +8,8 @@ enum CopyKind: Equatable, Sendable {
     case text(String)
     case link(before: String, domain: String, after: String)
     case color(String, RGB, opacity: Double)
+    /// The text is still on another device (DEV-3).
+    case onItsWay
 
     init(_ copiedText: String) {
         let text = copiedText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -20,6 +22,7 @@ enum CopyKind: Equatable, Sendable {
         case .text(let line): line
         case .link(let before, let domain, let after): before + domain + after
         case .color(let code, _, _): code
+        case .onItsWay: "On its way…"
         }
     }
 

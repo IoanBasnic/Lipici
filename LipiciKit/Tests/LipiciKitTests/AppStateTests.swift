@@ -4,7 +4,7 @@ import Testing
 
 /// Pause, Clear History, and permissions that come and go.
 @MainActor
-@Suite("App state", .serialized)
+@Suite("App state", .oneAtATime)
 struct AppStateTests {
     private let test = TestApp()
 

@@ -7,11 +7,12 @@ import Testing
 struct PreferencesTests {
     private let defaults = MemoryDefaults()
 
-    @Test("SET-2, SET-7: until you change something, a hold opens the list and it has 20 copies")
+    @Test("SET-2, SET-7, DEV-9: until you change something, a hold opens the list, it has 20 copies, and other devices count")
     func firstLaunch() {
         let preferences = Preferences(defaults: defaults)
         #expect(preferences.opening == .hold)
         #expect(preferences.listLength == 20)
+        #expect(preferences.savesOtherDevices)
     }
 
     @Test("SET-7: a number outside of 5 to 50 becomes the nearest possible one", arguments: [
@@ -28,19 +29,23 @@ struct PreferencesTests {
         let before = Preferences(defaults: defaults)
         before.opening = .press
         before.listLength = 9
+        before.savesOtherDevices = false
 
         let after = Preferences(defaults: defaults)
         #expect(after.opening == .press)
         #expect(after.listLength == 9)
+        #expect(!after.savesOtherDevices)
     }
 
     @Test("SET-9: values on disk that make no sense do no harm")
     func damaged() {
         defaults.set("sometimes", forKey: "opening")
         defaults.set("many", forKey: "listLength")
+        defaults.set("maybe", forKey: "savesOtherDevices")
         let preferences = Preferences(defaults: defaults)
         #expect(preferences.opening == .hold)
         #expect(preferences.listLength == 20)
+        #expect(preferences.savesOtherDevices)
 
         defaults.set(4000, forKey: "listLength")
         #expect(Preferences(defaults: defaults).listLength == 50)
@@ -53,6 +58,7 @@ struct PreferencesTests {
         preferences.onChange = { changes += 1 }
         preferences.opening = .press
         preferences.listLength = 12
-        #expect(changes == 2)
+        preferences.savesOtherDevices = false
+        #expect(changes == 3)
     }
 }

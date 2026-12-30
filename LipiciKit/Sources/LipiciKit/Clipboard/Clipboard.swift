@@ -1,12 +1,19 @@
 import AppKit
 
-/// The only code that reads and writes the clipboard.
+/// The only code that writes the clipboard. It also reads it, except for texts on other devices.
 ///
 /// It has its own thread, because macOS can make a read wait: for the app that copied,
 /// or while an alert asks for permission (COPY-15).
 actor Clipboard {
+    typealias Content = [NSPasteboard.PasteboardType: Data]
+
     private let queue = DispatchSerialQueue(label: "Lipici clipboard", qos: .userInitiated)
     private let pasteboard: NSPasteboard
+    /// Waits a moment after a change, until the app has put everything on the clipboard (COPY-18).
+    private let settle: @Sendable () async -> Void
+    /// Gets what is on another device. The tests play that device.
+    private let fetch: @Sendable ([NSPasteboard.PasteboardType]) async -> Content
+
     /// The change that was handled last. What was there at the start counts as handled (COPY-17).
     private var handledChange: Int
     /// The saved copy that the last handled change put on the clipboard.
@@ -17,8 +24,14 @@ actor Clipboard {
 
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
-    init(name: NSPasteboard.Name = .general) {
+    init(
+        name: NSPasteboard.Name = .general,
+        settle: @escaping @Sendable () async -> Void = { try? await Task.sleep(for: .milliseconds(50)) },
+        fetch: (@Sendable ([NSPasteboard.PasteboardType]) async -> Content)? = nil
+    ) {
         pasteboard = NSPasteboard(name: name)
+        self.settle = settle
+        self.fetch = fetch ?? OtherDevice(clipboard: name).read
         isShared = name == .general
         handledChange = pasteboard.changeCount
     }
@@ -45,6 +58,8 @@ actor Clipboard {
     ) async {
         guard pasteboard.changeCount != handledChange else { return }
         let app = await source()
+        // Many apps empty the clipboard first, and then add the text and its marks one after the other.
+        await settle()
         // Somebody else may have looked in the meantime.
         let change = newChange()
         if change != .none { await report(change, app) }
@@ -55,13 +70,28 @@ actor Clipboard {
         guard pasteboard.changeCount != handledChange else { return .none }
         skipToNow()
 
-        guard ClipboardRules.maySave(Set(pasteboard.types ?? [])), access.canRead else { return .unsaved }
-        guard let text = pasteboard.string(forType: .string) ?? pasteboard.string(forType: .URL),
-              text.utf8.count <= Copy.sizeLimit,
-              text.contains(where: { !$0.isWhitespace }) else { return .unsaved }
-        let copy = Copy(text: text, formats: formats())
+        let types = Set(pasteboard.types ?? [])
+        if types.isEmpty { return .emptied }
+        guard ClipboardRules.maySave(types), access.canRead else { return .unsaved }
+        if ClipboardRules.isFromOtherDevice(types) { return .onOtherDevice }
+
+        let text = pasteboard.string(forType: .string) ?? pasteboard.string(forType: .URL)
+        guard let copy = Copy(text, readFormat: pasteboard.data(forType:)) else { return .unsaved }
         handledCopy = copy
         return .copy(copy)
+    }
+
+    /// Waits for the text that was copied on another device. Everything else goes on in the meantime (DEV-4).
+    ///
+    /// Returns nil when it does not arrive, or when something else is on the clipboard by then (DEV-6).
+    func fetchFromOtherDevice() async -> Copy? {
+        let change = handledChange
+        let offered = Set(pasteboard.types ?? [])
+        let content = await fetch(([.string] + ClipboardRules.savedFormats).filter(offered.contains))
+
+        guard change == handledChange, change == pasteboard.changeCount else { return nil }
+        // It is not remembered as handled. So it is written when it is picked, and then stays on this Mac.
+        return Copy((content[.string] ?? content[.URL]).map { String(decoding: $0, as: UTF8.self) }) { content[$0] }
     }
 
     /// Puts an item on the clipboard. It does not count as a new copy (COPY-11).
@@ -95,12 +125,5 @@ actor Clipboard {
     func readForPermission() {
         guard let type = pasteboard.types?.first else { return }
         _ = pasteboard.data(forType: type)
-    }
-
-    private func formats() -> [NSPasteboard.PasteboardType: Data] {
-        var formats: [NSPasteboard.PasteboardType: Data] = [:]
-        for type in ClipboardRules.savedFormats { formats[type] = pasteboard.data(forType: type) }
-        let size = formats.values.reduce(0) { $0 + $1.count }
-        return size <= Copy.sizeLimit ? formats : [:]
     }
 }

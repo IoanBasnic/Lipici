@@ -3,7 +3,7 @@ import Testing
 @testable import LipiciKit
 
 /// Every test has its own private clipboard. The clipboard of the Mac is never touched.
-@Suite("Clipboard")
+@Suite("Clipboard", .oneAtATime)
 final class ClipboardTests {
     private let pasteboard = NSPasteboard.withUniqueName()
     private let clipboard: Clipboard
@@ -161,6 +161,77 @@ final class ClipboardTests {
         #expect(await clipboard.newChange() == .none)
     }
 
+    @Test("COPY-18: a text that comes a moment after the clipboard was emptied is saved")
+    func textInTwoSteps() async {
+        let clipboard = Clipboard(name: pasteboard.name) { [name = pasteboard.name] in
+            NSPasteboard(name: name).setString("Water the plants", forType: .string)
+        }
+        pasteboard.clearContents()
+        #expect(await clipboard.lookOnce() == .copy(Copy(text: "Water the plants")))
+    }
+
+    @Test("COPY-18: a private mark that comes a moment after the text still counts")
+    func markInTwoSteps() async {
+        let clipboard = Clipboard(name: pasteboard.name) { [name = pasteboard.name] in
+            NSPasteboard(name: name).setData(Data(), forType: .init("org.nspasteboard.ConcealedType"))
+        }
+        copy("a password")
+        #expect(await clipboard.lookOnce() == .unsaved)
+    }
+
+    @Test("COPY-18: in the running app, the wait takes 50 ms, and only after a change")
+    func wait() async {
+        let start = ContinuousClock.now
+        copy("Water the plants")
+        #expect(await clipboard.lookOnce() == .copy(Copy(text: "Water the plants")))
+        #expect(ContinuousClock.now - start >= .milliseconds(50))
+    }
+
+    @Test("SET-10: an empty clipboard is something else than a copy that is not saved")
+    func emptied() async {
+        copy("Water the plants")
+        _ = await clipboard.newChange()
+        pasteboard.clearContents()
+        #expect(await clipboard.newChange() == .emptied)
+        #expect(await clipboard.newChange() == .none)
+    }
+
+    @Test("DEV-3: a text on another device is noticed, but not read")
+    func onOtherDevice() async {
+        pasteboard.announce()
+        #expect(await clipboard.newChange() == .onOtherDevice)
+        #expect(await clipboard.newChange() == .none)
+    }
+
+    @Test("DEV-6: a text that comes after something else was copied does not count")
+    func tooLate() async throws {
+        let device = TestOtherDevice()
+        let clipboard = Clipboard(name: pasteboard.name, fetch: device.read)
+        pasteboard.announce()
+        #expect(await clipboard.newChange() == .onOtherDevice)
+        async let fetched = clipboard.fetchFromOtherDevice()
+        try await waitUntil { device.isAsked }
+
+        copy("Lunch with Ana")
+        device.deliver("Water the plants")
+        #expect(await fetched == nil)
+        #expect(await clipboard.newChange() == .copy(Copy(text: "Lunch with Ana")), "the new copy is not lost")
+    }
+
+    @Test("DEV-10: blank and very long texts from another device are not saved either", arguments: [
+        " \n", "", String(repeating: "a", count: Copy.sizeLimit + 1),
+    ])
+    func notWorthKeeping(text: String) async throws {
+        let device = TestOtherDevice()
+        let clipboard = Clipboard(name: pasteboard.name, fetch: device.read)
+        pasteboard.announce()
+        _ = await clipboard.newChange()
+        async let fetched = clipboard.fetchFromOtherDevice()
+        try await waitUntil { device.isAsked }
+        device.deliver(text)
+        #expect(await fetched == nil)
+    }
+
     @Test("COPY-15: the clipboard is read while the main thread is busy")
     func busyMainThread() async {
         copy("Water the plants")
@@ -177,6 +248,14 @@ final class ClipboardTests {
 }
 
 private extension Clipboard {
+    /// Looks at the clipboard as the running app does, and returns what was reported.
+    @MainActor
+    func lookOnce() async -> ClipboardChange {
+        var result = ClipboardChange.none
+        await look { .unknown } report: { change, _ in result = change }
+        return result
+    }
+
     /// The copy that was made since the last call, if there is one to save.
     func newCopy() -> Copy? {
         if case .copy(let copy) = newChange() { copy } else { nil }

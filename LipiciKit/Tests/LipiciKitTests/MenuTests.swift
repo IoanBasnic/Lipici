@@ -5,7 +5,7 @@ import Testing
 
 /// Builds the real menu and reads its items.
 @MainActor
-@Suite("Menu")
+@Suite("Menu", .oneAtATime)
 struct MenuTests {
     private let test = TestApp()
     private var app: AppController { test.controller }

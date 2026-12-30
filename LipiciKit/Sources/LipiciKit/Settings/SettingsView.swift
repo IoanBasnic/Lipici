@@ -26,8 +26,11 @@ struct SettingsView: View {
                 color: RGB(0.11, 0.62, 0.62),
                 preferences: preferences
             )
-            ListLengthRow(preferences: preferences)
-                .padding(.top, 14)
+            VStack(alignment: .leading, spacing: 18) {
+                ListLengthSetting(preferences: preferences)
+                OtherDevicesSetting(preferences: preferences)
+            }
+            .padding(.top, 14)
         }
         .padding(.horizontal, 24)
         .padding(.top, 14)

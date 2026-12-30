@@ -47,6 +47,7 @@ public final class AppController {
     @ObservationIgnored private var commandTask: Task<Void, Never>?
     @ObservationIgnored private var permissionTask: Task<Void, Never>?
     @ObservationIgnored private var savingTask: Task<Void, Never>?
+    @ObservationIgnored private var fetchTask: Task<Void, Never>?
     @ObservationIgnored private var activity: (any NSObjectProtocol)?
 
     public convenience init() {
@@ -152,6 +153,8 @@ public final class AppController {
 
     private func stopSaving() {
         savingTask?.cancel()
+        fetchTask?.cancel()
+        history.removeReservedRow()
         isSaving = false
         // From now on, nobody knows what is on the clipboard.
         keyboard.isNewestCopyListed = false
@@ -173,18 +176,41 @@ public final class AppController {
 
     private func save(_ change: ClipboardChange, from app: SourceApp) {
         // A look that began before a pause must not save anything during it.
-        guard isSaving else { return }
+        guard isSaving, change != .none else { return }
+        history.removeReservedRow()
         switch change {
-        case .none:
-            break
-        case .unsaved:
-            keyboard.isNewestCopyListed = false
         case .copy(let copy):
             history.add(copy, from: app)
             keyboard.isNewestCopyListed = true
             // Loading an icon takes a moment, so it happens now and not when the list opens.
             _ = looks.look(for: app)
+        case .onOtherDevice where preferences.savesOtherDevices:
+            fetchFromOtherDevice()
+            keyboard.isNewestCopyListed = true
+        case .emptied:
+            // There is nothing that ⌘V could paste directly (SET-10).
+            keyboard.isNewestCopyListed = true
+        case .none, .unsaved, .onOtherDevice:
+            keyboard.isNewestCopyListed = false
         }
+    }
+
+    /// Shows a row at once, and fills in the text when it arrives (DEV-3).
+    private func fetchFromOtherDevice() {
+        let row = history.reserveRow(for: .otherDevice)
+        fetchTask = Task { [weak self, clipboard] in
+            let copy = await clipboard.fetchFromOtherDevice()
+            guard !Task.isCancelled else { return }
+            self?.fill(row, with: copy)
+        }
+    }
+
+    private func fill(_ id: HistoryItem.ID, with copy: Copy?) {
+        // The row is gone when something else was copied or pasted in the meantime (DEV-6).
+        guard history.items.contains(where: { $0.id == id }) else { return }
+        history.fillRow(id, with: copy)
+        keyboard.isNewestCopyListed = copy != nil
+        if let row = rows().first(where: { $0.id == id }) { list.fill(row) }
     }
 
     // MARK: The list
@@ -227,7 +253,7 @@ public final class AppController {
     }
 
     private func openList() {
-        let rows = ListRow.rows(for: history.items, latest: history.latestID, looks: looks)
+        let rows = rows()
         if keyboard.listDidOpen(rowCount: rows.count) {
             list.open(rows)
         } else {
@@ -236,13 +262,20 @@ public final class AppController {
         }
     }
 
+    private func rows() -> [ListRow] {
+        ListRow.rows(for: history.items, latest: history.latestID, looks: looks)
+    }
+
     private func paste(_ row: ListRow?) {
         list.close()
         keyboard.listDidClose()
         guard let row else { return }
         history.moveToTop(row.id)
+        // Whatever is still on another device cannot be fetched after this (DEV-6).
+        if row.item.copy != nil { history.removeReservedRow() }
         Task {
-            await clipboard.put(row.item.copy)
+            // A text that is still on its way is on the clipboard already. macOS waits for it (DEV-5).
+            if let copy = row.item.copy { await clipboard.put(copy) }
             keyboard.isNewestCopyListed = isSaving
             keyboard.sendPaste()
         }

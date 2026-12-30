@@ -24,6 +24,12 @@ final class ListModel {
         openings += 1
     }
 
+    /// Shows a text that has just arrived. No row moves, because somebody may be about to pick one (DEV-7).
+    func fill(_ row: ListRow) {
+        guard let index = rows.firstIndex(where: { $0.id == row.id }) else { return }
+        rows[index] = row
+    }
+
     func clear() {
         rows = []
         selection = 0

@@ -9,6 +9,8 @@ struct SourceApp: Hashable, Identifiable, Sendable {
     let url: URL?
 
     static let unknown = SourceApp(id: "unknown", name: "Unknown app", url: nil)
+    /// An iPhone, an iPad or another Mac. macOS does not tell which one (DEV-2).
+    static let otherDevice = SourceApp(id: "other device", name: "Another device", url: nil)
 }
 
 extension SourceApp {

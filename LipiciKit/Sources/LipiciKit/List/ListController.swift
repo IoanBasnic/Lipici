@@ -51,6 +51,12 @@ final class ListController {
         model.clear()
     }
 
+    /// Shows a text that has just arrived from another device (DEV-7).
+    func fill(_ row: ListRow) {
+        model.fill(row)
+        if isOpen, model.selectedRow?.id == row.id { speakSelection() }
+    }
+
     func moveSelection(by steps: Int) {
         model.moveSelection(by: steps)
         speakSelection()

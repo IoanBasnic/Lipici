@@ -78,4 +78,5 @@ final class UnsavedDefaults: UserDefaults {
     override func string(forKey key: String) -> String? { nil }
     override func set(_ value: Any?, forKey key: String) {}
     override func set(_ value: Int, forKey key: String) {}
+    override func set(_ value: Bool, forKey key: String) {}
 }

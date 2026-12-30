@@ -72,6 +72,23 @@ struct ListModelTests {
         #expect([ListRow].samples(5, latest: 2).map(\.isLatest) == [false, false, true, false, false])
     }
 
+    @Test("DEV-7: a text is filled into its own row, and nothing else changes")
+    func fill() {
+        let rows = [ListRow].samples(3)
+        model.show(rows, pointer: resting)
+        model.moveSelection(by: 2)
+        let filled = ListRow(
+            item: HistoryItem(id: rows[1].id, copy: Copy(text: "New"), app: .otherDevice, date: .now),
+            index: 1, age: "just now", look: rows[1].look, isLatest: false
+        )
+        model.fill(filled)
+        #expect(model.rows == [rows[0], filled, rows[2]])
+        #expect(model.selection == 2)
+
+        model.fill([ListRow].samples(1)[0])
+        #expect(model.rows == [rows[0], filled, rows[2]], "a row of another list changes nothing")
+    }
+
     @Test("LIST-7: a number finds its row, and only if it exists")
     func rowByNumber() {
         let rows = [ListRow].samples(3)

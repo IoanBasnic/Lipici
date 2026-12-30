@@ -15,6 +15,8 @@ struct RowText: View {
                 ColorSwatch(color: color, opacity: opacity)
                 Text(verbatim: code)
             }
+        case .onItsWay:
+            Text(verbatim: kind.line).italic()
         }
     }
 }

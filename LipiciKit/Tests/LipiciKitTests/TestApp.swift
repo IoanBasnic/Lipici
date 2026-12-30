@@ -8,6 +8,7 @@ import Testing
 final class TestApp {
     let pasteboard = NSPasteboard.withUniqueName()
     let keyboard = TestKeyboard()
+    let otherDevice = TestOtherDevice()
     let defaults = MemoryDefaults()
     let controller: AppController
     /// The app that is in front.
@@ -19,7 +20,7 @@ final class TestApp {
         var frontmostApp: () -> SourceApp? = { nil }
         controller = AppController(
             keyboard: keyboard,
-            clipboard: Clipboard(name: pasteboard.name),
+            clipboard: Clipboard(name: pasteboard.name, settle: {}, fetch: otherDevice.read),
             sources: SourceTracker(frontmostApp: { frontmostApp() }),
             setup: SetupRecord(defaults: defaults),
             preferences: Preferences(defaults: defaults),
@@ -51,7 +52,13 @@ final class TestApp {
     /// Copies a text and waits until it is in the history.
     func copy(_ text: String) async throws {
         copyWithoutWaiting(text)
-        try await waitUntil { self.controller.history.items.first?.copy.text == text }
+        try await waitUntil { self.controller.history.items.first?.copy?.text == text }
+    }
+
+    /// Copies a text on the other device, and waits until Lipici asks for it.
+    func copyOnOtherDevice() async throws {
+        pasteboard.announce()
+        try await waitUntil { self.otherDevice.isAsked && self.controller.history.items.first?.copy == nil }
     }
 
     func openList() async throws {
@@ -59,6 +66,7 @@ final class TestApp {
         try await waitUntil { self.controller.list.isOpen }
     }
 
-    var texts: [String] { controller.history.items.map(\.copy.text) }
+    /// The texts in the history, without one that is still on its way.
+    var texts: [String] { controller.history.items.compactMap(\.copy?.text) }
     var clipboardText: String? { pasteboard.string(forType: .string) }
 }

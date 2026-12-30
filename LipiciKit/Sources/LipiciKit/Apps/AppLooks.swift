@@ -24,7 +24,9 @@ final class AppLooks {
     }
 
     static func systemIcon(for app: SourceApp) -> NSImage {
-        if let url = app.url {
+        if app == .otherDevice {
+            OtherDeviceIcon.image
+        } else if let url = app.url {
             NSWorkspace.shared.icon(forFile: url.path(percentEncoded: false))
         } else {
             NSWorkspace.shared.icon(for: .applicationBundle)

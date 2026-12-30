@@ -13,4 +13,13 @@ struct Copy: Equatable, Sendable {
         self.text = text
         self.formats = formats
     }
+
+    /// Is nil for a text that is not worth keeping: none, a blank one, or a very long one (COPY-5, COPY-6).
+    init?(_ text: String?, readFormat: (NSPasteboard.PasteboardType) -> Data?) {
+        guard let text, text.utf8.count <= Self.sizeLimit, text.contains(where: { !$0.isWhitespace }) else { return nil }
+        var formats: [NSPasteboard.PasteboardType: Data] = [:]
+        for type in ClipboardRules.savedFormats { formats[type] = readFormat(type) }
+        let size = formats.values.reduce(0) { $0 + $1.count }
+        self.init(text: text, formats: size <= Self.sizeLimit ? formats : [:])
+    }
 }

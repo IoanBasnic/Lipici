@@ -6,7 +6,7 @@ import Testing
 extension WindowTests {
     /// Opens the real panel, but fully transparent, so nothing flashes on the screen.
     @MainActor
-    @Suite("List panel", .serialized)
+    @Suite("List panel")
     struct ListPanelTests {
         init() {
             NSApplication.shared.setActivationPolicy(.accessory)

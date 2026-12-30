@@ -4,7 +4,7 @@ import Testing
 
 /// Plays through the whole app: keys, clipboard, history, list and paste.
 @MainActor
-@Suite("The whole flow", .serialized)
+@Suite("The whole flow", .oneAtATime)
 struct AppFlowTests {
     @Test("LIST-6: hold ⌘V, press ↓ and Return, and the second item is pasted")
     func pasteWithArrows() async throws {
@@ -172,6 +172,17 @@ struct AppFlowTests {
         test.keyboard.press(.v, .command)
         #expect(test.keyboard.directPastes == 4, "the history is empty")
         #expect(!test.controller.list.isOpen)
+    }
+
+    @Test("SET-10: with a press, the list opens when somebody has emptied the clipboard")
+    func pressWithEmptyClipboard() async throws {
+        let test = try await lateApp()
+        test.pasteboard.clearContents()
+        test.keyboard.press(.v, .command)
+        try await waitUntil { test.controller.list.isOpen }
+        test.keyboard.press(.returnKey)
+        try await waitUntil { test.keyboard.pastes == 1 }
+        #expect(test.clipboardText == "Lunch with Ana", "the copy is on the clipboard again")
     }
 
     @Test("SET-9: a change works at once, in both directions")

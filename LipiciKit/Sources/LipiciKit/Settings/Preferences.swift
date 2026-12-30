@@ -11,6 +11,7 @@ final class Preferences {
     private enum Key {
         static let opening = "opening"
         static let listLength = "listLength"
+        static let savesOtherDevices = "savesOtherDevices"
     }
 
     var opening: ListOpening {
@@ -30,6 +31,14 @@ final class Preferences {
         }
     }
 
+    /// Whether copies from an iPhone, an iPad or another Mac are in the list (DEV-9).
+    var savesOtherDevices: Bool {
+        didSet {
+            defaults.set(savesOtherDevices, forKey: Key.savesOtherDevices)
+            onChange()
+        }
+    }
+
     /// Called after every change, so that it works at once.
     @ObservationIgnored var onChange: () -> Void = {}
 
@@ -39,6 +48,7 @@ final class Preferences {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         opening = defaults.string(forKey: Key.opening).flatMap(ListOpening.init) ?? .hold
+        savesOtherDevices = defaults.object(forKey: Key.savesOtherDevices) as? Bool ?? true
         validLength = (defaults.object(forKey: Key.listLength) as? Int).map(Self.valid) ?? Self.defaultLength
     }
 
