@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="scene.css">
+<style>
+  /* A phone that nobody builds. Somebody has just selected a text on it and copies it. */
+  .phone {
+    position: absolute; left: 66px; top: 74px; width: 400px; height: 800px; box-sizing: border-box; padding: 16px;
+    background: linear-gradient(#3a3563, #211c40); border-radius: 74px; transform: rotate(-4deg);
+    box-shadow: 0 0 0 3px rgb(255 255 255 / 0.25) inset, 0 34px 60px rgb(20 10 45 / 0.45);
+  }
+  .screen { height: 100%; border-radius: 60px; background: linear-gradient(#ffffff, #efeaff); overflow: hidden; position: relative; }
+  .screen::before { content: ""; position: absolute; left: 50%; top: 24px; width: 92px; height: 12px; margin-left: -46px; border-radius: 6px; background: #d9d3ee; }
+  .copy {
+    position: absolute; left: 92px; top: 118px; padding: 16px 32px; border-radius: 22px;
+    background: #2a2348; color: #fff; font-size: 38px; font-weight: 600;
+  }
+  .copy::after { content: ""; position: absolute; left: 50%; bottom: -13px; margin-left: -14px; border: 14px solid transparent; border-top-color: #2a2348; border-bottom: 0; }
+  /* More of the page, too far away to read. */
+  .page i { position: absolute; left: 34px; height: 18px; border-radius: 9px; background: #ddd7f2; }
+  .words { position: absolute; left: 34px; top: 226px; margin: 0; color: #2a2348; font-size: 47px; font-weight: 600; line-height: 1.42; white-space: pre; }
+  .words mark { background: #c5cbff; color: inherit; border-radius: 8px; padding: 2px 7px; margin-left: -7px; }
+</style>
+<div class="scene ">
+  <canvas data-time="midmorning" data-seed="21" data-horizon="0.5" data-sun="0.62 0.13"></canvas>
+  <img class="part" src="../build/parts/list-phone.png" style="width: 980px; left: 466px; top: 236px">
+  <div class="phone"><div class="screen">
+    <div class="copy">Copy</div>
+    <p class="words"><mark>Table for two</mark>
+<mark>at seven</mark></p>
+    <div class="page"><i style="top: 404px; width: 262px"></i><i style="top: 448px; width: 298px"></i><i style="top: 492px; width: 176px"></i></div>
+  </div></div>
+</div>
+<script type="module" src="scene.js"></script>

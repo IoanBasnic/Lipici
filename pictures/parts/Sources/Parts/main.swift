@@ -22,6 +22,10 @@ func save(_ image: CGImage, as name: String) throws {
 let lists: [(name: String, list: OpenList)] = [
     ("list-morning", OpenList(.morning)),
     ("list-sources", OpenList(.sources)),
+    ("list-phone", OpenList(.phone)),
+    ("list-romanian", OpenList(.romanian, language: .romanian)),
+    ("list-german", OpenList(.german, language: .german)),
+    ("list-french", OpenList(.french, language: .french)),
     ("list-keys", OpenList(.shopping, selection: 1)),
     ("list-links", OpenList(.links)),
     ("list-colors", OpenList(.colors)),
@@ -40,15 +44,16 @@ let lists: [(name: String, list: OpenList)] = [
 ]
 for (name, list) in lists { try save(render(list, scale: 4), as: name) }
 
-for (name, isDark, keyboard, clipboard) in [
-    ("welcome", false, false, ClipboardAccess.undecided),
-    ("welcome-dark", true, true, .asksEveryTime),
+for (name, isDark, keyboard, clipboard, language) in [
+    ("welcome-romanian", false, false, ClipboardAccess.undecided, Language.romanian),
+    ("welcome-dark", true, true, .asksEveryTime, .english),
 ] {
     let model = WelcomeModel(system: WelcomeModel.System(
         startKeyboard: { keyboard }, requestKeyboard: {}, clipboardAccess: { clipboard }, readClipboard: {},
         open: { _ in }, setOpensAtLogin: { _ in }
     )) {}
-    let window = SmallWindow(title: { "" }, content: NSHostingController(rootView: WelcomeView(model: model)))
+    let content = WelcomeView(model: model).environment(\.locale, language.locale)
+    let window = SmallWindow(title: { "" }, content: NSHostingController(rootView: content))
     try save(render(window, isDark: isDark, scale: 3), as: name)
 }
 

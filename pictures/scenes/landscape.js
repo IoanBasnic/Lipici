@@ -11,6 +11,10 @@ const times = {
     sky: ['#5b9fd8', '#98c9ea', '#d9e9ee', '#fdeccb'], haze: '#f6efdf', far: '#a3bdd2', near: '#27506a',
     sun: { color: '#fffbe6', glow: '#ffe6a3', radius: 0.035 },
   },
+  midmorning: {
+    sky: ['#4d9ada', '#8dc4ec', '#cde5f0', '#f7f0d8'], haze: '#f3f1e3', far: '#a0c0d6', near: '#23556b',
+    sun: { color: '#fffef0', glow: '#ffefb6', radius: 0.034 }, clouds: 3,
+  },
   forenoon: {
     sky: ['#3f93dc', '#7fbeed', '#bfe0f3', '#eaf5f4'], haze: '#eaf4f4', far: '#9dc3da', near: '#1f5a6b',
     sun: { color: '#ffffff', glow: '#fff6cf', radius: 0.032 }, clouds: 5,
@@ -22,6 +26,10 @@ const times = {
   afternoon: {
     sky: ['#4d9ad0', '#93c7dc', '#dbe6cf', '#fbe7b6'], haze: '#f7ecca', far: '#a9c3b8', near: '#2f5a49',
     sun: { color: '#fffdf0', glow: '#ffe79c', radius: 0.034 }, clouds: 4,
+  },
+  late: {
+    sky: ['#6b9dc6', '#b3cdc9', '#ffe2a6', '#ffd48e'], haze: '#ffe3b0', far: '#d8b39a', near: '#4a4060',
+    sun: { color: '#fffbe6', glow: '#ffdc86', radius: 0.038 }, clouds: 2,
   },
   golden: {
     sky: ['#e2875a', '#f7ab62', '#ffcd7c', '#ffe9b4'], haze: '#ffe3a8', far: '#e3a274', near: '#5b2c3c',

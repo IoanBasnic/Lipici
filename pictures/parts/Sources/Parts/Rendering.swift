@@ -52,13 +52,14 @@ struct OpenList: View {
     private let model = ListModel()
     private let isDark: Bool
 
-    init(_ copies: [InventedCopy], selection: Int = 0, isDark: Bool = false) {
+    init(_ copies: [InventedCopy], selection: Int = 0, isDark: Bool = false, language: Language = .english) {
         self.isDark = isDark
+        model.language = language
         let now = Date.now
         let rows = copies.enumerated().map { index, copy in
-            let item = HistoryItem(copy: Copy(text: copy.text), app: copy.app.source, date: now - copy.minutes * 60)
+            let item = HistoryItem(copy: Copy(text: copy.text), app: copy.source, date: now - copy.minutes * 60)
             return ListRow(
-                item: item, index: index, isLatest: index == 0, look: copy.app.look, language: .english, now: now
+                item: item, index: index, isLatest: index == 0, look: copy.look, language: language, now: now
             )
         }
         model.show(rows, pointer: .zero)
@@ -69,6 +70,7 @@ struct OpenList: View {
         RowStack(model: model) { _ in }
             .modifier(ListSurface())
             .environment(\.colorScheme, isDark ? .dark : .light)
+            .environment(\.locale, model.language.locale)
     }
 }
 

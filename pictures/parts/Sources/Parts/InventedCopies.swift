@@ -3,15 +3,27 @@ import Foundation
 
 /// A copy that nobody made. The addresses end in ".example", which can never be a real one.
 struct InventedCopy {
-    let app: InventedApp
+    /// Is nil for a copy from another device.
+    let app: InventedApp?
+    /// The name of the app in another language.
+    let appName: String?
     let text: String
     let minutes: Double
 
-    init(_ app: InventedApp, _ text: String, _ minutes: Double = 0) {
+    init(_ app: InventedApp?, _ text: String, _ minutes: Double = 0, appName: String? = nil) {
         self.app = app
+        self.appName = appName
         self.text = text
         self.minutes = minutes
     }
+
+    var source: SourceApp {
+        guard let app else { return .otherDevice }
+        return SourceApp(id: app.source.id, name: appName ?? app.source.name, url: nil)
+    }
+
+    @MainActor
+    var look: AppLook { app?.look ?? AppLooks().look(for: .otherDevice) }
 }
 
 extension [InventedCopy] {
@@ -29,6 +41,14 @@ extension [InventedCopy] {
         .init(.chat, "See you on Saturday", 1),
         .init(.notebook, "Water the plants", 8),
     ]
+    static let phone: Self = [
+        .init(nil, "Table for two at seven"),
+        .init(.chat, "Do we need a cake?", 4),
+        .init(.letters, "Greetings from the lake", 21),
+    ]
+    static let romanian: Self = [.init(.chat, "Ne vedem sâmbătă la lac", appName: "Mesaje")]
+    static let german: Self = [.init(.recipes, "35 Minuten bei 180 °C backen", appName: "Rezepte")]
+    static let french: Self = [.init(.notebook, "Arroser les plantes", appName: "Carnet")]
     static let shopping: Self = [
         .init(.recipes, "Bake for 35 minutes at 180 °C"),
         .init(.notebook, "Buy flour, butter and eggs", 3),
