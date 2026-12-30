@@ -44,7 +44,7 @@ final class History {
 
     /// Fills in the text that has arrived. Without a text, the row leaves again (DEV-6).
     func fillRow(_ id: HistoryItem.ID, with copy: Copy?) {
-        guard let item = items.first(where: { $0.id == id }) else { return }
+        guard let item = items.first(where: { $0.id == id && $0.copy == nil }) else { return }
         removeReservedRow()
         if let copy { insert(HistoryItem(id: id, copy: copy, app: item.app, date: item.date)) }
     }

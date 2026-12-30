@@ -22,7 +22,7 @@ macOS has this built in and calls it Universal Clipboard. Your devices tell each
 | DEV-3 | The row is there as soon as the Mac knows about the copy. Until the text has arrived, it says "On its way…". |
 | DEV-4 | Nothing waits for the other device. In the meantime the list opens, other items can be pasted, and new copies are saved. |
 | DEV-5 | Picking a row that is still on its way sends ⌘V and leaves the clipboard alone. macOS then waits for the text, as it does without Lipici. |
-| DEV-6 | The row leaves again when the text does not arrive, or when something else is on the clipboard before it does. |
+| DEV-6 | The row leaves again when the text does not arrive within a minute, or when something else is on the clipboard before it does. |
 | DEV-7 | The rows of an open list never move. A text that arrives is filled into its row. |
 | DEV-8 | Only texts are fetched. Photos, videos and files stay on the other device until you paste them yourself. |
 | DEV-9 | A switch in the settings turns this off. Copies from other devices are then neither read nor saved. It is on until you change it. |

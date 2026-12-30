@@ -38,7 +38,7 @@ final class SystemWordsTests {
         #expect(SystemSetting.clipboard.name(words: nothing) == "Paste from Other Apps")
     }
 
-    @Test("LANG-6: this Mac has a file with the names", .enabled(if: SystemWords.isOnThisMac))
+    @Test("LANG-6: this Mac has a file with the names", .enabled(if: (try? SystemWords.file.checkResourceIsReachable()) == true))
     func realFile() {
         let words = SystemWords(languages: ["en"])
         #expect(words["PASTEBOARD_ACCESS"] == "Paste from Other Apps")

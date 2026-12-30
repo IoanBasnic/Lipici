@@ -43,6 +43,8 @@ public final class AppController {
     private let looks = AppLooks()
     private let permissionCheck: Duration
     private let clipboardCheck: Duration
+    /// How long a text from another device may take (DEV-6).
+    private let fetchLimit: Duration
 
     @ObservationIgnored private var commandTask: Task<Void, Never>?
     @ObservationIgnored private var permissionTask: Task<Void, Never>?
@@ -65,7 +67,8 @@ public final class AppController {
         preferences: Preferences,
         lookAway: LookAwayWatcher = LookAwayWatcher(),
         permissionCheck: Duration = .seconds(3),
-        clipboardCheck: Duration = .milliseconds(250)
+        clipboardCheck: Duration = .milliseconds(250),
+        fetchLimit: Duration = .seconds(60)
     ) {
         self.keyboard = keyboard
         self.clipboard = clipboard
@@ -75,6 +78,7 @@ public final class AppController {
         self.lookAway = lookAway
         self.permissionCheck = permissionCheck
         self.clipboardCheck = clipboardCheck
+        self.fetchLimit = fetchLimit
     }
 
     // MARK: Start and stop
@@ -204,11 +208,16 @@ public final class AppController {
             guard !Task.isCancelled else { return }
             self?.fill(row, with: copy)
         }
+        // A device that is gone can keep macOS waiting for a very long time.
+        Task { [weak self, fetchLimit] in
+            try? await Task.sleep(for: fetchLimit, tolerance: fetchLimit / 10)
+            self?.fill(row, with: nil)
+        }
     }
 
     private func fill(_ id: HistoryItem.ID, with copy: Copy?) {
-        // The row is gone when something else was copied or pasted in the meantime (DEV-6).
-        guard history.items.contains(where: { $0.id == id }) else { return }
+        // The row has its text already, or something else was copied or pasted in the meantime (DEV-6).
+        guard history.items.contains(where: { $0.id == id && $0.copy == nil }) else { return }
         history.fillRow(id, with: copy)
         keyboard.isNewestCopyListed = copy != nil
         if let row = rows().first(where: { $0.id == id }) { list.fill(row) }

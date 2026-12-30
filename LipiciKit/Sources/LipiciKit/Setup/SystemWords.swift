@@ -5,14 +5,12 @@ import Foundation
 /// They change with the language and with the version of macOS. So they are read from the file of System Settings,
 /// and that works for languages too that Lipici does not speak.
 struct SystemWords: Sendable {
-    private static let file = URL(filePath: """
+    static let file = URL(filePath: """
         /System/Library/ExtensionKit/Extensions/SecurityPrivacyExtension.appex/Contents/Resources/Localizable.loctable
         """)
 
     /// The words of this Mac. The file is large, so it is read only once.
     static let current = SystemWords()
-
-    static var isOnThisMac: Bool { FileManager.default.isReadableFile(atPath: file.path(percentEncoded: false)) }
 
     /// System Settings uses the languages of the Mac, also when Lipici speaks another one.
     private static var macLanguages: [String] {

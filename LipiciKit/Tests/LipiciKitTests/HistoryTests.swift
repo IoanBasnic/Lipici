@@ -101,6 +101,9 @@ struct HistoryTests {
         #expect(history.items[0].id == id)
         #expect(history.items[0].date == earlier + 60, "the time of the copy, and not of its arrival")
         #expect(history.latestID == id)
+
+        history.fillRow(id, with: nil)
+        #expect(history.items.count == 2, "a row with a text is not a reserved one any more")
     }
 
     @Test("DEV-6: a reserved row without a text leaves, and the oldest copy is still there")
@@ -130,6 +133,7 @@ struct HistoryTests {
         let second = history.reserveRow(for: .otherDevice)
         #expect(history.items.map(\.id) == [second])
         history.fillRow(first, with: Copy(text: "too late"))
+        history.fillRow(first, with: nil)
         #expect(history.items.map(\.id) == [second])
         history.add(Copy(text: "one"), from: chat)
         #expect(history.items.map(\.copy?.text) == ["one"], "something else is on the clipboard now")

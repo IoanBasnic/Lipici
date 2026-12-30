@@ -15,7 +15,7 @@ final class TestApp {
     var front = SourceApp(id: "example.chat", name: "Chat", url: nil)
 
     /// Lipici looks at the clipboard much more often than in real life, so the tests do not have to wait.
-    init(clipboardCheck: Duration = .milliseconds(5)) {
+    init(clipboardCheck: Duration = .milliseconds(5), fetchLimit: Duration = .seconds(60)) {
         NSApplication.shared.setActivationPolicy(.accessory)
         var frontmostApp: () -> SourceApp? = { nil }
         controller = AppController(
@@ -26,7 +26,8 @@ final class TestApp {
             preferences: Preferences(defaults: defaults, macLanguage: .english),
             lookAway: LookAwayWatcher(notifications: NotificationCenter(), watchesClicks: false),
             permissionCheck: .milliseconds(10),
-            clipboardCheck: clipboardCheck
+            clipboardCheck: clipboardCheck,
+            fetchLimit: fetchLimit
         )
         frontmostApp = { [weak self] in self?.front }
         controller.list.panel.alphaValue = 0

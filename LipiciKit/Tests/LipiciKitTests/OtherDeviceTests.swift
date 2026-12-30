@@ -100,6 +100,23 @@ struct OtherDeviceTests {
         #expect(!test.keyboard.isNewestCopyListed, "⌘V would paste something that is not in the list")
     }
 
+    @Test("DEV-6: a text that takes too long leaves the list, and one that was in time stays")
+    func takesTooLong() async throws {
+        let test = TestApp(fetchLimit: .milliseconds(150))
+        try await test.start()
+        try await test.copyOnOtherDevice()
+        test.otherDevice.deliver("in time")
+        try await waitUntil { test.texts == ["in time"] }
+        try await Task.sleep(for: .milliseconds(250))
+        #expect(test.texts == ["in time"])
+
+        try await test.copyOnOtherDevice()
+        try await waitUntil { test.controller.history.items.count == 1 }
+        test.otherDevice.deliver("too late")
+        try await Task.sleep(for: .milliseconds(40))
+        #expect(test.texts == ["in time"])
+    }
+
     @Test("DEV-7: a text that arrives is filled into the open list, and no row moves")
     func fillsOpenList() async throws {
         try await start(copies: "Lunch with Ana", "Water the plants", "Feed the cat")
