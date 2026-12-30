@@ -41,6 +41,12 @@ struct ClipboardRulesTests {
         #expect(!ClipboardRules.isFromOtherDevice([.string]))
     }
 
+    @Test("COPY-7: a real text from another device is saved, with the kinds that macOS 27.3.1 gave it")
+    func realText() {
+        let types = ["public.utf8-plain-text", "NSStringPboardType", "public.text", "com.apple.is-remote-clipboard"]
+        #expect(ClipboardRules.maySave(Set(types.map { .init($0) })))
+    }
+
     @Test("DEV-8: photos, videos and files from another device are not fetched", arguments: [
         ["public.jpeg"], ["public.heic", "public.url"], ["public.jpeg", "public.file-url"],
         ["public.mpeg-4", "public.file-url"], ["com.apple.quicktime-movie", "public.url"],

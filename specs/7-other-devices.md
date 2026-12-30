@@ -48,6 +48,14 @@ A copied file comes with its name as text. And according to people who use other
 | yes | yes | no | a file with its name |
 | no | any | any | a photo or something else |
 
+### What a real copy looks like
+
+On 30 December 2026, a small recorder looked at the kinds of the copies on a Mac with macOS 27.3.1, and never at their content. It saw a plain text from another device:
+
+- The kinds were `public.utf8-plain-text`, `public.text` and the mark of macOS. There was no address of a file.
+- Looking at the kinds took 8 ms. So macOS knows them before it fetches the text.
+- The copy was still there 15 minutes later, with the same counter. So Lipici cannot tell when the other device has forgotten it. That is one more reason to fetch the text at once.
+
 ## Limits
 
 - Lipici asks for the text as soon as it was copied, and not only when you paste. If it takes a while, macOS can show a small window with a progress bar.
