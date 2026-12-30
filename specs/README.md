@@ -69,9 +69,9 @@ What a test cannot prove was tried on a real Mac, with macOS 27.3.1 on Apple sil
 
 Measured with version 0.2, one hour after its start: 30 MB of memory, 35 MB at most, and 0.2 % of one processor core while idle.
 
-**Not tried yet:**
+**Not tried yet, or not recorded:**
 
-- DEV-1 to DEV-11 with a real iPhone, iPad or second Mac. The tests play the other device, and once another program did. A recorder has seen the kinds of one real copy, but nobody has watched it in the list
+- DEV-1 to DEV-11 with a real iPhone, iPad or second Mac. The tests play the other device, once another program did, and a recorder has seen the kinds of one real copy
 - LIST-17, SET-3, SET-4 and SET-5: the chip, and the list with a press. The tests play through the whole flow, but nobody has watched it on a real Mac
 - KEY-13 and START-9: taking a permission away while Lipici runs
 - KEY-16: a hold after hours without use
