@@ -1,6 +1,6 @@
 # Step 6: Settings
 
-You decide how the list opens, and how many copies it has.
+You decide how the list opens, how many copies it has, whether copies from your other devices are in it, and which language Lipici speaks.
 
 ## Rules
 
@@ -15,10 +15,11 @@ You decide how the list opens, and how many copies it has.
 | SET-7 | The list has 5 to 50 copies, and 20 until you change it. Any other number becomes the nearest possible one. |
 | SET-8 | When you make the list shorter, the oldest copies leave at once. |
 | SET-9 | A change works at once. It is still there after a restart of Lipici or the Mac. |
+| SET-10 | With "press", the list also opens when the clipboard is empty, because there is nothing to paste. Some password managers empty it after a while. |
 
 ## Why ⌘V must not always open the list
 
-The list holds text. If ⌘V always opened it, nobody could paste a picture, a file or a password from a password manager any more. So with "press", the list only opens when the newest thing on the clipboard is also row 1 of the list.
+The list holds texts. If ⌘V always opened it, nobody could paste a picture, a file or a password from a password manager any more. So with "press", the list only opens when the newest thing on the clipboard is also row 1 of the list.
 
 ```text
                      ┌─ it is row 1 ───────▶ the list opens at once

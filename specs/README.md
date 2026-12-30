@@ -16,7 +16,9 @@ Lipici is built from specs. Each step has one, and it is written before the code
 | 3 | [The list](3-list.md) | Shows the copies and pastes the one you pick |
 | 4 | [First launch](4-first-launch.md) | Permissions, start at login, the menu bar icon |
 | 5 | [Sharing](5-sharing.md) | One command that makes a disk image |
-| 6 | [Settings](6-settings.md) | Two choices: how the list opens, and how many copies it has |
+| 6 | [Settings](6-settings.md) | How the list opens, how many copies it has, and more |
+| 7 | [Other devices](7-other-devices.md) | Texts from your iPhone, iPad and other Macs |
+| 8 | [Languages](8-languages.md) | Lipici speaks six languages |
 
 ## Principles
 
@@ -42,7 +44,10 @@ Some questions have more than one good answer. This is what was decided, and why
 | What does any other key do while the list is open? | It closes the list and goes to your app | You can always just keep typing |
 | What if you want the list first, without a hold? | There is a setting for it. ⌘V then opens the list, and a second ⌘V pastes | Pasting the newest copy stays quick: the same key twice |
 | What marks the newest copy? | A chip, and not the first row | A picked item moves to row 1, so row 1 is not always the newest copy |
-| Is a copy from an iPhone saved? | No | Reading it would start a transfer that you did not ask for |
+| Are pictures, videos and files saved? | No | Lipici is for text. ⌘V pastes everything else as always |
+| Is a copy from an iPhone saved? | Yes, and a setting turns it off | You copy on the iPhone to use it somewhere. The price is that macOS fetches the text at once, and not only when you paste |
+| What does the list show while a text is on its way? | Its row, without the text | You would look for it and think that it was lost |
+| How does Lipici sound in other languages? | As Apple does in that language | Its windows talk about the settings of macOS, so both should use the same words |
 | Is Pause remembered after a restart? | No | The history is not remembered either. The menu bar icon shows when Lipici is paused |
 | Can the hold time be changed? | No, it is 0.25 s | It is longer than a tap and short enough to wait for. Who does not want to wait can open the list with a press |
 

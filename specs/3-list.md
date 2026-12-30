@@ -57,7 +57,7 @@ The list shows your copies in colour, and pastes the one you pick.
 
 ## Limits
 
-- The list keeps text. The first version has no pictures and no files.
+- The list is for text. It has no pictures, no videos and no files.
 - There is no search.
 
 ## Checked by
